@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Split into separate downloads.** Core (`Xenobiology`) has the plugin, Field Guide, parts and Xenozoo, and no creatures. Kerbin's life is in `XenobiologyKerbin`; Laythe, Eve, Jool, Duna and the moons are in `XenobiologyKerbol`. Install the ones you want, or build your own biospheres on Core alone. Cross-pack panspermia links appear when both packs are installed. **Delete the old `GameData/Xenobiology` before installing**; Xenobiology warns at the main menu if old files are left over.
 - **Install check.** At load, every model, silhouette and portrait the configs ask for is checked. If any are missing (an interrupted download or unzip), KSP.log lists them by mod folder and a dialog says which folder to reinstall (GitHub #1).
 - **Creatures no longer stay buried on rescaled or re-sculpted terrain.** If a creature was placed below the real ground, its ground check could never find the surface again, so you could hear it but not see it. The check now retries from higher up.
 - **Alt+F8 shows the nearest creature**: its distance, height above the ground and whether it is being drawn. **Log nearest creature** writes this to KSP.log for bug reports.

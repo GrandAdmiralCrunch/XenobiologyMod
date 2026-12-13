@@ -40,15 +40,19 @@ Optional:
 - **Kerbal Konstructs** is not needed, even for the Xenozoo.
 
 ## Installation
-1. Download `Xenobiology-0.2.1.zip` from the [Releases](../../releases) page.
-2. Copy the `GameData/Xenobiology` folder from the zip into your KSP `GameData` folder.
-3. Make sure ModuleManager is installed.
+Xenobiology comes in separate downloads from the [Releases](../../releases) page. Install Core plus whichever life you want:
 
-The download is large (about 370 MB unpacked), because every creature is a full 3D model with textures.
+| Download | Folder | Size unpacked | Contents |
+|---|---|---|---|
+| **Xenobiology** (required) | `Xenobiology` | 24 MB | Plugin, Field Guide, parts, Xenozoo. No creatures on its own. |
+| Xenobiology Kerbin | `XenobiologyKerbin` | 240 MB | Kerbin's 63 species, 12 fossils and lairs |
+| Xenobiology Kerbol System | `XenobiologyKerbol` | 145 MB | Laythe, Eve, Jool and Duna: 44 species and 18 fossils |
 
-To update from 0.1.0, delete the old `GameData/Xenobiology` folder first, then install the new one. Your discoveries are kept in your saves.
+Copy each zip's `GameData` folders into your KSP `GameData` folder, and make sure ModuleManager is installed. With both Kerbin and Kerbol installed, the panspermia links between Duna, Kerbin, Laythe and Jool appear in the Field Guide.
 
-To uninstall, delete `GameData/Xenobiology`. Discoveries are stored in each save (a `XenoScenario` node), and KSP ignores that node while the mod is missing.
+**Updating from 0.2 or earlier:** delete the old `GameData/Xenobiology` folder first. It used to hold all the creatures, and the old copies would load twice. Xenobiology warns you at the main menu if it finds them. Your discoveries are kept in your saves.
+
+To uninstall, delete the folders. Discoveries are stored in each save (a `XenoScenario` node), and KSP ignores that node while the mod is missing.
 
 ## Playing
 1. Land on Kerbin (or Laythe, or Eve...) and go on EVA. Wildlife appears a few hundred metres around you.

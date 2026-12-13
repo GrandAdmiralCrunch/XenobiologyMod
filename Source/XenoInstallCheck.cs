@@ -21,6 +21,9 @@ namespace Xenobiology
         /// <summary>Called at the end of XenoDatabase.Load(), once every definition is parsed.</summary>
         public static void Run()
         {
+            if (OldLayout()) return;
+            if (XenoDatabase.Biospheres.Count == 0)
+                XenoLog.Info("No life packs installed (XenobiologyKerbin, XenobiologyKerbol or a planet pack): nothing will spawn");
             Missing.Clear();
             var seen = new HashSet<string>();
             int checkedCount = 0;
@@ -61,6 +64,27 @@ namespace Xenobiology
                 Missing.Count, checkedCount, string.Join(", ", byFolder.Select(g => "GameData/" + g.Key).ToArray()),
                 string.Join("\n  ", Missing.ToArray())));
             ShowDialog(byFolder.Select(g => g.Key).ToList());
+        }
+
+        /// <summary>
+        /// Up to 0.2.x the stock creatures shipped inside GameData/Xenobiology. Installing the split packs over that
+        /// folder leaves the old copies behind and every species loads twice, so ask for a clean install.
+        /// </summary>
+        static bool OldLayout()
+        {
+            string old = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/Xenobiology/Lifeforms/Stock");
+            if (!Directory.Exists(old)) return false;
+            XenoLog.Error("Install check: GameData/Xenobiology/Lifeforms/Stock is left over from Xenobiology 0.2. Delete GameData/Xenobiology and reinstall.");
+            string msg = "Files from an older Xenobiology are still in GameData/Xenobiology, so creatures will load twice.\n\n" +
+                "Delete the GameData/Xenobiology folder, then install Xenobiology again together with the packs you want " +
+                "(XenobiologyKerbin, XenobiologyKerbol, planet packs).\n\nYour discoveries are kept in your saves.";
+            try
+            {
+                PopupDialog.SpawnPopupDialog(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), "XenoInstallCheck",
+                    "Xenobiology: old files left over", msg, "OK", false, HighLogic.UISkin);
+            }
+            catch (Exception e) { XenoLog.Swallowed("XenoInstallCheck.OldLayout", e); }
+            return true;
         }
 
         /// <summary>Same lookup as XenoTextures.Get, without loading the image: GameDatabase first, then PluginData.</summary>
