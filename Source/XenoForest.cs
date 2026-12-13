@@ -799,7 +799,7 @@ namespace Xenobiology
             }
         }
         string OffsetPath() { string c = CachePath(); return c == null ? null : c + ".offset"; }
-        void SaveOffset() { try { var p = OffsetPath(); if (p != null) System.IO.File.WriteAllText(p, floorOffset.ToString("R", System.Globalization.CultureInfo.InvariantCulture)); } catch { } }
+        void SaveOffset() { try { var p = OffsetPath(); if (p != null) System.IO.File.WriteAllText(p, floorOffset.ToString("R", System.Globalization.CultureInfo.InvariantCulture)); } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoForest:802", swallowedEx); } }
         void LoadOffset()
         {
             try
@@ -811,7 +811,7 @@ namespace Xenobiology
                     transform.position += transform.TransformDirection(U).normalized * (float)floorOffset;
                 }
             }
-            catch { }
+            catch (Exception swallowedEx) { XenoLog.Swallowed("XenoForest:814", swallowedEx); }
         }
 
         // ---------------------------------------------------------------- path, stream, pool and pond

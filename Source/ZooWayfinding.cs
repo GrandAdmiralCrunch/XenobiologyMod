@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Xenobiology
 {
     /// <summary>
-    /// Wayfinding (Round 6): illustrated site maps with "you are here" on big kiosks (inside the gate, at the fountain, and
+    /// Wayfinding: illustrated site maps with "you are here" on big kiosks (inside the gate, at the fountain, and
     /// where the lagoon walk meets the central walk), and fingerposts at the path junctions pointing to the nearest
     /// sights with their distance. Painted with the panel canvas, built once per facility build.
     /// </summary>

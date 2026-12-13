@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Xenobiology
 {
     /// <summary>
-    /// The zoo's grounds between the enclosures (Round 5): textured paths with stone kerbs and grass verges, paved plazas
+    /// The zoo's grounds between the enclosures: textured paths with stone kerbs and grass verges, paved plazas
     /// at the junctions (with fountains), a lake and a stream that falls over the seawall, footbridges, and the
     /// furniture: lamp posts, benches, bins, palms and shade trees. Everything is in the site frame and is built before the
     /// facility's static batching, so it all costs a handful of draw calls.
@@ -1208,7 +1208,7 @@ namespace Xenobiology
             if (check > 0f) return;
             check = 8f;
             bool night = false;
-            try { night = body != null && !Geo.IsDaylight(body, lat, lon); } catch { }
+            try { night = body != null && !Geo.IsDaylight(body, lat, lon); } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooGrounds:1211", swallowedEx); }
             if (on == night) return;
             on = night;
             foreach (var l in lights) if (l != null) l.enabled = night;

@@ -280,7 +280,7 @@ namespace Xenobiology
             if (p.v != null)
             {
                 byVessel.Remove(p.v.id);
-                try { if (p.v.state != Vessel.State.DEAD && p.v != FlightGlobals.ActiveVessel) p.v.Die(); } catch { }
+                try { if (p.v.state != Vessel.State.DEAD && p.v != FlightGlobals.ActiveVessel) p.v.Die(); } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoBDATargets:283", swallowedEx); }
             }
         }
 

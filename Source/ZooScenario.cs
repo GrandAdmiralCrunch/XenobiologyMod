@@ -449,7 +449,7 @@ namespace Xenobiology
                             var proto = info != null && info.partPrefab != null ? info.partPrefab.FindModuleImplementing<ModuleXenoContainment>() : null;
                             if (proto != null) { isCryo = proto.cryo; reserve = proto.reserveDays; }
                         }
-                        catch { }
+                        catch (Exception swallowedEx) { XenoLog.Swallowed("ZooScenario:452", swallowedEx); }
                         bool survived = ModuleXenoContainment.SurvivedUnloaded(pm.moduleValues, isCryo, reserve);
                         if (!survived) arrived.Add("The specimens in the " + pps.partName + " did not survive the long trip unattended.");
                         foreach (ConfigNode sn in pm.moduleValues.GetNodes("SPECIMEN"))

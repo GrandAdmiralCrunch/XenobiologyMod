@@ -93,7 +93,7 @@ namespace Xenobiology
             // carries it; every other clip is stopped, or the walk cycle the EVA left running keeps playing under the rider
             kerbalAnim = null; seatedClip = null;
             string want = null;
-            try { if (eva != null && eva.Animations != null && eva.Animations.seatIdle != null) want = eva.Animations.seatIdle.animationName; } catch { }
+            try { if (eva != null && eva.Animations != null && eva.Animations.seatIdle != null) want = eva.Animations.seatIdle.animationName; } catch (Exception swallowedEx) { XenoLog.Swallowed("MountController:96", swallowedEx); }
             foreach (Animation an in kerbal.rootPart.GetComponentsInChildren<Animation>(true))
             {
                 if (!string.IsNullOrEmpty(want) && an[want] != null) { kerbalAnim = an; seatedClip = want; break; }

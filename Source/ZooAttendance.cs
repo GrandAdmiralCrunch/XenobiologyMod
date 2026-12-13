@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Xenobiology
 {
     /// <summary>
-    /// Visitors and the gate (Round 8). Every animal on show draws a crowd; the crowd pays for tickets and spends at
+    /// Visitors and the gate. Every animal on show draws a crowd; the crowd pays for tickets and spends at
     /// the kiosks, and in career that money arrives as funds while the upkeep is paid out separately.
     ///
     /// Each species on exhibit draws visitors per day from:

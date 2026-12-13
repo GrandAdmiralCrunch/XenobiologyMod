@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (2026-12-13): bug fixes
+- **Story contracts no longer fail the moment they are accepted** (GitHub #7, reported by Gutigwolfe). Every `XENO_STORY` contract was given a zero-length deadline. Story contracts now have no deadline unless the story sets `deadlineYears`, and contracts saved under 0.2.0 are repaired on load.
+- **Settlement roads sit on the ground and can be walked on** (GitHub #6, reported by Raptor22a). Roads, plazas and walls measured from far away could lock at a coarse terrain height and float 1 to 1.5 m up. Only nearby measurements settle now, and road, path and paving meshes get colliders, so kerbals and townsfolk stand on them.
+- **Radial parts attach the right way round** (PR #4 by Dream-eye): bait dispenser, hydrophone, net launcher, specimen grapple, tracking camera, tranquilizer launcher and communicator. The communicator also no longer sinks 3.5 cm into the surface.
+- **The Xenolinguistic Communicator can be clicked in the VAB again**: its model had no collider (GitHub #5, reported by Dream-eye).
+- Errors the plugin can safely carry on from are now logged once in KSP.log instead of being silently ignored, which makes bug reports more useful.
+
 ## 0.2.0 (2026-12-05): hostile life, civilisations, capture gear and new movement
 Most of this release is new plugin systems for planet packs. The stock content is the same 107 species as 0.1.0. Two planet packs built on it are released alongside as separate downloads: **Aveina System** (a living world with a civilisation) and **Cimexus System** (a hostile insectoid hive world).
 

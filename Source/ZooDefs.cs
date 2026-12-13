@@ -134,10 +134,10 @@ namespace Xenobiology
         public readonly List<ZooPlazaDef> plazas = new List<ZooPlazaDef>();
         public string propLamp = "Xenobiology/Zoo/Models/zoo_lamp", propBench = "Xenobiology/Zoo/Models/zoo_bench", propBin = "Xenobiology/Zoo/Models/zoo_bin",
             propKiosk = "Xenobiology/Zoo/Models/zoo_kiosk", propFountain = "Xenobiology/Zoo/Models/zoo_fountain", propTree = "";
-        public bool holograms = true;
-        public int nightLights = 6;
-        public double upkeepPerResident = 60;
-        public bool entranceRamp = true, slopes = true;   // Round 9: a ramp from the gate down to the ground; earth slopes round the plateau      // career: daily cost of each animal (food, vets), on top of the level's upkeep                // real point lights over the biggest plazas at night (0 = none)              // a turning miniature of each species beside its info panel
+        public bool holograms = true;            // a turning miniature of each species beside its info panel
+        public int nightLights = 6;              // real point lights over the biggest plazas at night (0 = none)
+        public double upkeepPerResident = 60;    // career: daily cost of each animal (food, vets), on top of the level's upkeep
+        public bool entranceRamp = true, slopes = true;   // a ramp from the gate down to the ground; earth slopes round the plateau
         public ZooSkyfariDef skyfari;
         public int MaxLevel { get { return levels.Count == 0 ? 1 : levels.Max(l => l.level); } }
         public ZooLevelDef Level(int n) { return levels.FirstOrDefault(l => l.level == n); }

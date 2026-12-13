@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Xenobiology
 {
     /// <summary>
-    /// The zoo's edges (Round 9). The plateau used to be a concrete box with sheer sides. Now:
+    /// The zoo's edges. The plateau used to be a concrete box with sheer sides. Now:
     ///  - its concrete is hidden: the top is lawn, the seaward face is coursed stone, the other faces sit under earth;
     ///  - earth slopes run down from the sides and the back to the real terrain (sampled through PQS), irregular in
     ///    width, planted with shrubs, boulders and palms, with a bushy hedge along the top. They have colliders, so a

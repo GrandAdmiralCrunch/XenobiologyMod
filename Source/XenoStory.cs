@@ -150,7 +150,7 @@ namespace Xenobiology
                 n.TryGetValue("reputation", ref d.reputation); n.TryGetValue("science", ref d.science);
                 n.TryGetValue("deadlineYears", ref d.deadlineYears);
                 string p = n.GetValue("prestige");
-                if (!string.IsNullOrEmpty(p)) try { d.prestige = (Contract.ContractPrestige)Enum.Parse(typeof(Contract.ContractPrestige), p, true); } catch { }
+                if (!string.IsNullOrEmpty(p)) try { d.prestige = (Contract.ContractPrestige)Enum.Parse(typeof(Contract.ContractPrestige), p, true); } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoStory:153", swallowedEx); }
                 foreach (ConfigNode c in n.GetNodes("CONDITION")) d.conditions.Add(StoryCondition.From(c));
                 if (!XenoSettings.XenozooEnabled && d.conditions.Any(c => c.type.StartsWith("zoo_"))) continue;   // Xenozoo is off
                 All[d.name] = d;

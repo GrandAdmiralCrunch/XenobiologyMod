@@ -193,7 +193,7 @@ namespace Xenobiology
             foreach (var r in scen.Records.Values.ToArray())
             {
                 ProtoCrewMember k = null;
-                try { k = HighLogic.CurrentGame.CrewRoster[r.name]; } catch { }
+                try { k = HighLogic.CurrentGame.CrewRoster[r.name]; } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoFFBridge:196", swallowedEx); }
                 if (k == null) continue;
                 foreach (var d in Ribbons) if (d.QualifiesFromRecord(r)) Award(d, k);
             }

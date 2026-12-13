@@ -4,7 +4,7 @@
 
 Xenobiology puts living, moving creatures on the planets of the Kerbol system. Herds graze, flocks take off when you land, things swim under Laythe's waves, and some of them do not want you there. Scientists can study fossils in the rock, catch small animals for the lab, and fill in a Field Guide where each world's tree of life is revealed branch by branch, including the panspermia events that carried life from one world to another.
 
-> **Status: v0.2.0.** Adds capture gear, combat, hives, extinction, civilisations and new creature movement for planet packs, plus the Xenozoo as an opt-in beta. Expect rough edges. Please report problems with your `KSP.log` attached (see [Reporting bugs](#reporting-bugs)).
+> **Status: v0.2.1.** Bug fixes for 0.2.0, which added capture gear, combat, hives, extinction, civilisations and new creature movement for planet packs, plus the Xenozoo as an opt-in beta. Expect rough edges. Please report problems with your `KSP.log` attached (see [Reporting bugs](#reporting-bugs)).
 
 **Planet packs built on Xenobiology** (separate downloads):
 - **Aveina System**: a living world of fungal forests, kaiju and coral seas, home to the Aveinai, a people you can learn to talk to and trade with. It has a dragon too.
@@ -40,7 +40,7 @@ Optional:
 - **Kerbal Konstructs** is not needed, even for the Xenozoo.
 
 ## Installation
-1. Download `Xenobiology-0.2.0.zip` from the [Releases](../../releases) page.
+1. Download `Xenobiology-0.2.1.zip` from the [Releases](../../releases) page.
 2. Copy the `GameData/Xenobiology` folder from the zip into your KSP `GameData` folder.
 3. Make sure ModuleManager is installed.
 

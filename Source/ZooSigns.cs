@@ -329,7 +329,7 @@ namespace Xenobiology
                 tex.Apply(true);
                 RenderTexture.active = prev;
                 cam.targetTexture = null;
-                try { tex.Compress(true); } catch { }
+                try { tex.Compress(true); } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooSigns:332", swallowedEx); }
                 tex.Apply(false, true);
                 return tex;
             }
@@ -435,7 +435,7 @@ namespace Xenobiology
                 tex.Apply(true);
                 RenderTexture.active = prev;
                 cam.targetTexture = null;
-                try { tex.Compress(true); } catch { }
+                try { tex.Compress(true); } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooSigns:438", swallowedEx); }
                 tex.Apply(false, true);
                 return tex;
             }

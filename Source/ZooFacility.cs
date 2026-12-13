@@ -56,7 +56,7 @@ namespace Xenobiology
                 return site;
             }
             double kLat = -0.0972, kLon = -74.5577;
-            try { if (SpaceCenter.Instance != null && b == FlightGlobals.GetHomeBody()) { kLat = SpaceCenter.Instance.Latitude; kLon = SpaceCenter.Instance.Longitude; } } catch { }
+            try { if (SpaceCenter.Instance != null && b == FlightGlobals.GetHomeBody()) { kLat = SpaceCenter.Instance.Latitude; kLon = SpaceCenter.Instance.Longitude; } } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooFacility:59", swallowedEx); }
 
             if (!double.IsNaN(f.lat) && !double.IsNaN(f.lon))
             {
@@ -604,7 +604,7 @@ namespace Xenobiology
             }
         }
 
-        // ------------------------------------------------------------------ Round 5 exhibits
+        // ------------------------------------------------------------------ Lagoon, islands and pools
 
         /// <summary>A collider that creature ground probes may stand on (ramps, ledges, platforms).</summary>
         void MakeFloor(GameObject g) { if (g == null) return; var c = g.GetComponent<Collider>(); if (c != null) Geo.ProbeIgnore.Remove(c); }
@@ -943,7 +943,7 @@ namespace Xenobiology
                 try { signMaker.Build(signs.transform, holos.transform, e, sxp, szp, yaw, indoor); }
                 catch (Exception ex) { XenoLog.Warn("Xenozoo sign " + e.id + ": " + ex.Message); }
             }
-            try { StaticBatchingUtility.Combine(signs); } catch { }
+            try { StaticBatchingUtility.Combine(signs); } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooFacility:946", swallowedEx); }
             dirtySigns = false;
         }
 
