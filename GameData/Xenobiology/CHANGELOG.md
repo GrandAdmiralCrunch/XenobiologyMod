@@ -2,6 +2,8 @@
 
 ## Unreleased
 - **Install check.** At load, every model, silhouette and portrait the configs ask for is checked. If any are missing (an interrupted download or unzip), KSP.log lists them by mod folder and a dialog says which folder to reinstall (GitHub #1).
+- **Creatures no longer stay buried on rescaled or re-sculpted terrain.** If a creature was placed below the real ground, its ground check could never find the surface again, so you could hear it but not see it. The check now retries from higher up.
+- **Alt+F8 shows the nearest creature**: its distance, height above the ground and whether it is being drawn. **Log nearest creature** writes this to KSP.log for bug reports.
 
 ## 0.2.1 (2026-12-13): bug fixes
 - **Story contracts no longer fail the moment they are accepted** (GitHub #7, reported by Gutigwolfe). Every `XENO_STORY` contract was given a zero-length deadline. Story contracts now have no deadline unless the story sets `deadlineYears`, and contracts saved under 0.2.0 are repaired on load.

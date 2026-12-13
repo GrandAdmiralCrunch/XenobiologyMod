@@ -93,7 +93,7 @@ namespace Xenobiology
             heading = rng.NextDouble() * 360.0;
             targetHeading = heading;
             groundAlt = XenoForest.Floor(b, lat, lon, Geo.Terrain(b, lat, lon));
-            { Vector3 n0; double g0 = Geo.GroundAltitude(b, lat, lon, groundAlt, out n0); if (n0 != Vector3.zero) { groundAlt = g0; groundNormal = n0; } }
+            { Vector3 n0; double g0 = Geo.GroundAltitude(b, lat, lon, groundAlt, out n0, 60.0, !IsVillager); if (n0 != Vector3.zero) { groundAlt = g0; groundNormal = n0; } }
             biome = Geo.Biome(b, lat, lon);
             cruiseHeight = Mathf.Lerp(d.minAltitude, d.maxAltitude, (float)rng.NextDouble());
             // gas giants: the band is tens of km deep, so start near the observer's altitude instead of anywhere in it
@@ -689,7 +689,7 @@ namespace Xenobiology
                 if (!airborne && Mathf.Abs(speed) <= 0.01f)
                 {
                     Vector3 nrm;
-                    double g = Geo.GroundAltitude(body, lat, lon, groundAlt, out nrm, HeadroomM);
+                    double g = Geo.GroundAltitude(body, lat, lon, groundAlt, out nrm, HeadroomM, !IsVillager);
                     if (nrm != Vector3.zero) { groundAlt = g; groundNormal = nrm; }
                 }
             }

@@ -657,6 +657,28 @@ namespace Xenobiology
 
         // ================================================================== debug window
 
+        /// <summary>For "I can hear them but can't see them" reports: where the nearest creature is relative to the ground
+        /// colliders, and whether anything of it is being drawn.</summary>
+        static string NearestCreatureReport(XenoSpawner sp, Vessel v)
+        {
+            CreatureController best = null; double bestD = double.MaxValue;
+            foreach (var c in sp.Creatures)
+            {
+                if (c == null || c.body != v.mainBody) continue;
+                double d = (c.WorldPos - v.GetWorldPos3D()).magnitude;
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            if (best == null) return "Nearest creature: none on this body";
+            Vector3 n;
+            double ground = Geo.GroundAltitude(best.body, best.lat, best.lon, best.alt, out n, Geo.DeepHeadroom);
+            bool drawn = false;
+            foreach (var r in best.GetComponentsInChildren<Renderer>()) if (r.enabled && r.isVisible) { drawn = true; break; }
+            return string.Format("Nearest creature: {0}, {1:F0} m away, LOD {2}\n  {3}   drawn: {4}",
+                best.def.displayName, bestD, best.Lod,
+                n == Vector3.zero ? "no ground collider under it" : string.Format("{0:+0.0;-0.0} m above ground collider", best.alt - ground),
+                drawn ? "yes" : "no");
+        }
+
         void DrawDebug(int id)
         {
             var scen = XenoScenario.Instance;
@@ -665,6 +687,12 @@ namespace Xenobiology
                 XenoDatabase.Biospheres.Count, XenoDatabase.Clades.Count, XenoDatabase.Lifeforms.Count, XenoDatabase.Fossils.Count, XenoDatabase.Panspermia.Count), small);
             var sp = XenoSpawner.Instance;
             if (sp != null) GUILayout.Label("Active creatures: " + sp.Creatures.Count + "   fossil sites: " + sp.Sites.Count, small);
+            if (sp != null && HighLogic.LoadedSceneIsFlight && FlightGlobals.ActiveVessel != null)
+            {
+                string near = NearestCreatureReport(sp, FlightGlobals.ActiveVessel);
+                GUILayout.Label(near, small);
+                if (GUILayout.Button("Log nearest creature")) XenoLog.Info("Nearest creature: " + near.Replace("\n", " | "));
+            }
             XenoSettings.DebugMode = GUILayout.Toggle(XenoSettings.DebugMode, "Verbose logging");
             XenoSettings.SpoilerFree = GUILayout.Toggle(XenoSettings.SpoilerFree, "Spoiler-free field guide");
             if (scen != null)
