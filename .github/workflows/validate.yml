@@ -1,0 +1,40 @@
+# Checks every pull request and push to main.
+# The plugin DLL is not built here: it needs KSP's own assemblies, which can't be
+# redistributed. Build it locally with Source/Xenobiology.csproj.
+name: Validate configs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tool dependencies
+        run: pip install pillow
+
+      - name: Tool scripts compile
+        run: python -m py_compile Tools/*.py GameData/Xenobiology/Tools/xeno_tool.py
+
+      - name: Shipped tool matches the repo copy
+        run: diff Tools/xeno_tool.py GameData/Xenobiology/Tools/xeno_tool.py
+
+      - name: Validate core lifeforms, clades, fossils and biospheres
+        run: python Tools/xeno_tool.py validate GameData
+
+      - name: Validate core with the example pack installed
+        run: |
+          mkdir -p "$RUNNER_TEMP/gd"
+          cp -r GameData/Xenobiology "$RUNNER_TEMP/gd/"
+          cp -r Extras/ExamplePack/GameData/* "$RUNNER_TEMP/gd/"
+          python Tools/xeno_tool.py validate "$RUNNER_TEMP/gd"
