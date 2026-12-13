@@ -547,10 +547,10 @@ namespace Xenobiology
         public bool nightAbandoned;                 // townsfolk walk out along the road at dusk and come back in the morning
         public float glowPulse;                     // emissive materials breathe by this fraction (0 = steady)
         public float dayGlow = 1f;                  // emissive brightness by day (bioluminescence is mostly seen at night)
-        public float swayAngle = 4f;
-        public float detailRange;
+        public float swayAngle = 4f;                 // degrees: children named "sway..." rock back and forth (sea fans, kelp)
+        public float detailRange;                    // > 0: children named coral_* / sway_* / dayonly_* are hidden beyond this distance
         public bool clearScatters = true;           // keep Parallax terrain scatters (kelp, grass, trees) off the site
-        public float scatterClearRadius;            // metres; 0 = 1.5 x footprint                   // > 0: children named coral_* / sway_* / dayonly_* are hidden beyond this distance                // degrees: children named "sway..." rock back and forth (sea fans, kelp)
+        public float scatterClearRadius;            // metres; 0 = 1.5 x footprint
         public CelestialBody celestialBody;
         public LifeformDef residentDef, flockDef;
         public float detailRangeSmall;              // > 0: objects named coral_s_* are hidden beyond this (default 0.3 x detailRange)
@@ -1087,8 +1087,8 @@ namespace Xenobiology
             }
 
             Link();
-            XenoLanguages.Load();
-            XenoTrade.Load(); XenoStory.Load();              // XENO_GOOD / XENO_MARKET / XENO_SETTLEMENT / XENO_DIALOGUE (XenoTrade.cs)          // XENO_LANGUAGE (XenoLanguage.cs): needs the lifeforms
+            XenoLanguages.Load();                            // XENO_LANGUAGE (XenoLanguage.cs): needs the lifeforms
+            XenoTrade.Load(); XenoStory.Load();              // XENO_GOOD / XENO_MARKET / XENO_SETTLEMENT / XENO_DIALOGUE (XenoTrade.cs)
             LoadTextures();
             Loaded = true;
             XenoLog.Info(string.Format("Database: {0} biospheres, {1} clades, {2} lifeforms, {3} fossils, {4} panspermia events, {5} lairs, {6} microbes placed, {7} problems",

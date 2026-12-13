@@ -64,7 +64,7 @@ namespace Xenobiology
         public double homeLat, homeLon; public float homeRadius;   // > 0: wanders back toward home when it strays further than this
         float roarCooldown, throwCooldown;
         bool thrown;
-        double HeadroomM { get { return IsVillager ? 1.6 : 4.0 + def.size * 0.08; } }   // townsfolk walk under awnings and low ceilings   // ground ray starts this far above the last ground (so roofs/overhangs don't capture it)
+        double HeadroomM { get { return IsVillager ? 1.6 : 4.0 + def.size * 0.08; } }   // ground ray starts this far above the last ground, so roofs and overhangs don't capture it (lower for townsfolk, who walk under awnings and low ceilings)
 
         public Vector3d WorldPos { get { return body.GetWorldSurfacePosition(lat, lon, alt); } }
         public bool Ridden { get { return rider != null; } }
