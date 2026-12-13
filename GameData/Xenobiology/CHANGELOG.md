@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Install check.** At load, every model, silhouette and portrait the configs ask for is checked. If any are missing (an interrupted download or unzip), KSP.log lists them by mod folder and a dialog says which folder to reinstall (GitHub #1).
+
 ## 0.2.1 (2026-12-13): bug fixes
 - **Story contracts no longer fail the moment they are accepted** (GitHub #7, reported by Gutigwolfe). Every `XENO_STORY` contract was given a zero-length deadline. Story contracts now have no deadline unless the story sets `deadlineYears`, and contracts saved under 0.2.0 are repaired on load.
 - **Settlement roads sit on the ground and can be walked on** (GitHub #6, reported by Raptor22a). Roads, plazas and walls measured from far away could lock at a coarse terrain height and float 1 to 1.5 m up. Only nearby measurements settle now, and road, path and paving meshes get colliders, so kerbals and townsfolk stand on them.

@@ -1093,6 +1093,7 @@ namespace Xenobiology
             Loaded = true;
             XenoLog.Info(string.Format("Database: {0} biospheres, {1} clades, {2} lifeforms, {3} fossils, {4} panspermia events, {5} lairs, {6} microbes placed, {7} problems",
                 Biospheres.Count, Clades.Count, Lifeforms.Count, Fossils.Count, Panspermia.Count, Lairs.Count, Microbes.Values.Count(m => m.parentClade != null), Problems.Count));
+            XenoInstallCheck.Run();
         }
 
         static void Link()
