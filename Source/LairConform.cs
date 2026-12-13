@@ -44,7 +44,9 @@ namespace Xenobiology
                     // garden kerbs, hedges and pool copings are solid: a collider that follows the conformed mesh
                     // (one exported with the model would stay on the flat build plane)
                     string ln = n.ToLowerInvariant();
-                    if ((ln.StartsWith("conform_kerb") || ln.StartsWith("conform_hedge")) && !ln.StartsWith("conform_hedgeleaf") && t.GetComponent<MeshCollider>() == null)
+                    // roads, paths, yards and plazas are walked on too (GitHub #6: kerbals and townsfolk sank into them)
+                    if ((ln.StartsWith("conform_kerb") || (ln.StartsWith("conform_hedge") && !ln.StartsWith("conform_hedgeleaf")) || IsWalkable(ln))
+                        && t.GetComponent<MeshCollider>() == null)
                     {
                         var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = m; t.gameObject.layer = 15;
                     }
@@ -61,6 +63,10 @@ namespace Xenobiology
             c.Apply(false);
             XenoLog.Info(string.Format("Lair {0}: conforming {1} meshes, {2} snapped objects to the terrain", L.def.name, c.meshes.Count, c.snaps.Count));
         }
+
+        static readonly string[] Walkable = { "conform_flagstone", "conform_dirtpath", "conform_oreyard", "conform_saltcrust",
+            "conform_orchardfloor", "conform_fieldstone", "conform_paving", "conform_cobble", "conform_road", "conform_path" };
+        static bool IsWalkable(string ln) { foreach (var w in Walkable) if (ln.StartsWith(w)) return true; return false; }
 
         // ---- per-vertex ground from the real terrain colliders (NaN until a ray has hit), kept between sweeps
         readonly Dictionary<ConformMesh, double[]> rayGround = new Dictionary<ConformMesh, double[]>();
@@ -135,6 +141,11 @@ namespace Xenobiology
         Vector3d lastSweepAt; float sweepClock; bool sweeping; int sweeps;
         readonly Dictionary<ConformMesh, byte[]> settled = new Dictionary<ConformMesh, byte[]>();
         const float ColliderReach = 900f;                       // beyond this PQS has no colliders worth asking
+        // Terrain quads (and their colliders) are only at full detail near the vessel. A vertex measured farther out
+        // sits on a coarse chord of the ground, up to a metre or two off (GitHub #6: roads and walls floating, steps
+        // between vertices measured at different detail), so it is re-measured on every sweep until it has been
+        // measured from close by; only close measurements may settle.
+        const float FineReach = 280f;
 
         void Update()
         {
@@ -162,7 +173,8 @@ namespace Xenobiology
             sweeping = true;
             float t0 = Time.realtimeSinceStartup; int rays = 0, hits = 0, budget = 0, skipped = 0;
             CelestialBody b = L.body;
-            float reach2 = ColliderReach * ColliderReach;
+            float reach2 = ColliderReach * ColliderReach, fine2 = FineReach * FineReach;
+            double offSum = 0, offMax = 0; int offN = 0;
             foreach (var cm in meshes)
             {
                 if (cm.mf == null) continue;
@@ -176,12 +188,15 @@ namespace Xenobiology
                     if (cm.lat == null) break;
                     if (st[i] >= 2) { skipped++; continue; }
                     Vector3d w = b.GetWorldSurfacePosition(cm.lat[i], cm.lon[i], cm.pqs[i]);
-                    if ((w - vp).sqrMagnitude > reach2) continue;
+                    double d2 = (w - vp).sqrMagnitude;
+                    if (d2 > reach2) continue;
                     double g = RayGround(cm.lat[i], cm.lon[i]); rays++;
                     if (!double.IsNaN(g))
                     {
-                        if (!double.IsNaN(rg[i]) && Math.Abs(rg[i] - g) < 0.02) { if (st[i] < 2) st[i]++; } else st[i] = 0;
+                        bool fine = d2 <= fine2;
+                        if (fine && !double.IsNaN(rg[i]) && Math.Abs(rg[i] - g) < 0.02) { if (st[i] < 2) st[i]++; } else st[i] = 0;
                         rg[i] = g; hits++;
+                        if (fine) { double o = g - cm.pqs[i]; offSum += o; offN++; if (Math.Abs(o) > Math.Abs(offMax)) offMax = o; }
                     }
                     if (++budget >= 2500) { budget = 0; yield return null; if (cm.mf == null) break; }
                 }
@@ -200,8 +215,12 @@ namespace Xenobiology
             Apply(true);
             sweeps++;
             if (sweeps <= 2 || sweeps % 10 == 0)
-                XenoLog.Info(string.Format("Lair {0}: terrain conform sweep {1}: {2} rays, {3} on terrain colliders, {5} settled vertices skipped ({4:F0} ms over several frames)",
-                    L.def.name, sweeps, rays, hits, (Time.realtimeSinceStartup - t0) * 1000f, skipped));
+                XenoLog.Info(string.Format("Lair {0}: terrain conform sweep {1}: {2} rays, {3} on terrain colliders, {5} settled vertices skipped ({4:F0} ms over several frames); "
+                    + "collider minus PQS height near the vessel: mean {6:F2} m, largest {7:F2} m over {8} vertices; vessel {9:F0} m from the centre",
+                    L.def.name, sweeps, rays, hits, (Time.realtimeSinceStartup - t0) * 1000f, skipped,
+                    offN > 0 ? offSum / offN : 0.0, offMax, offN, (vp - (Vector3d)transform.position).magnitude));
+            if (rays > 50 && hits == 0)
+                XenoLog.Warn("Lair " + L.def.name + ": no terrain collider found under any of " + rays + " vertices (layer 15); the settlement stays on the PQS height");
             sweeping = false;
         }
     }

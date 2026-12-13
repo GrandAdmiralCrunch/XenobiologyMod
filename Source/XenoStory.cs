@@ -127,6 +127,7 @@ namespace Xenobiology
         public string name, body, title, synopsis = "", description = "", completed = "";
         public string[] requires = new string[0];
         public float fundsAdvance, funds, reputation, science;
+        public float deadlineYears;     // 0 (default) = no deadline
         public Contract.ContractPrestige prestige = Contract.ContractPrestige.Significant;
         public readonly List<StoryCondition> conditions = new List<StoryCondition>();
         public CelestialBody Body { get { return FlightGlobals.Bodies != null ? FlightGlobals.Bodies.FirstOrDefault(b => b.name == body) : null; } }
@@ -147,6 +148,7 @@ namespace Xenobiology
                 d.requires = (n.GetValue("requires") ?? "").Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToArray();
                 n.TryGetValue("fundsAdvance", ref d.fundsAdvance); n.TryGetValue("funds", ref d.funds);
                 n.TryGetValue("reputation", ref d.reputation); n.TryGetValue("science", ref d.science);
+                n.TryGetValue("deadlineYears", ref d.deadlineYears);
                 string p = n.GetValue("prestige");
                 if (!string.IsNullOrEmpty(p)) try { d.prestige = (Contract.ContractPrestige)Enum.Parse(typeof(Contract.ContractPrestige), p, true); } catch { }
                 foreach (ConfigNode c in n.GetNodes("CONDITION")) d.conditions.Add(StoryCondition.From(c));
@@ -241,6 +243,10 @@ namespace Xenobiology
             var b = d.Body;
             foreach (var c in d.conditions) AddParameter(new XenoStoryParameter(c), null);
             SetExpiry();
+            // GitHub #7: KSP's default is a floating deadline of TimeDeadline (0 s) after acceptance, so a story
+            // contract failed the moment it was accepted. Story contracts have no deadline unless one is asked for.
+            if (d.deadlineYears > 0f) SetDeadlineYears(d.deadlineYears, b);
+            else { deadlineType = DeadlineType.None; TimeDeadline = 0; }
             SetFunds(d.fundsAdvance, d.funds, 0f, b);
             SetReputation(d.reputation, 0f, b);
             if (d.science > 0f) SetScience(d.science, b);
@@ -261,7 +267,22 @@ namespace Xenobiology
             XenoLog.Info("Story contract completed: " + story);
         }
         protected override void OnSave(ConfigNode node) { node.AddValue("story", story); }
-        protected override void OnLoad(ConfigNode node) { story = node.GetValue("story") ?? ""; }
+        protected override void OnAccepted()
+        {
+            // second guard for #7: whatever the save said, never accept with a deadline of zero length
+            if (TimeDeadline <= 0 && deadlineType != DeadlineType.None) { deadlineType = DeadlineType.None; dateDeadline = 0; }
+        }
+        protected override void OnLoad(ConfigNode node)
+        {
+            story = node.GetValue("story") ?? "";
+            // repair contracts offered (or accepted) by 0.2.0, which carry a zero-length floating deadline
+            if (deadlineType != DeadlineType.None && TimeDeadline <= 0)
+            {
+                deadlineType = DeadlineType.None;
+                if (dateDeadline > 0 && dateDeadline <= dateAccepted + 1) dateDeadline = 0;
+                XenoLog.Info("Story contract " + story + ": removed the zero-length deadline left by 0.2.0");
+            }
+        }
     }
 
     /// <summary>One condition of a story contract, re-checked twice a second against the plugin's state.</summary>
