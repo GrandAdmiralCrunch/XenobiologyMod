@@ -282,7 +282,7 @@ namespace Xenobiology
         public static bool Has(ModuleInventoryPart inv, Func<GoodDef, bool> pred)
         {
             if (inv == null) return false;
-            try { foreach (string pn in inv.InventoryPartsList) { var g = Good(pn); if (g != null && pred(g)) return true; } } catch { }
+            try { foreach (string pn in inv.InventoryPartsList) { var g = Good(pn); if (g != null && pred(g)) return true; } } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoTrade:285", swallowedEx); }
             return false;
         }
 
@@ -308,7 +308,7 @@ namespace Xenobiology
             if (Count(inv, part) != before - n)
             {   // fall back on the stock call for whatever is still owed
                 int owed = Count(inv, part) - (before - n);
-                if (owed > 0) try { inv.RemoveNPartsFromInventory(part, owed, false); } catch { }
+                if (owed > 0) try { inv.RemoveNPartsFromInventory(part, owed, false); } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoTrade:311", swallowedEx); }
             }
             Changed(inv);
             return Count(inv, part) == before - n;
@@ -324,7 +324,7 @@ namespace Xenobiology
         /// <summary>Tell the inventory UI and the vessel's mass/cost that the contents changed.</summary>
         public static void Changed(ModuleInventoryPart inv)
         {
-            try { if (inv != null && inv.part != null) GameEvents.onModuleInventoryChanged.Fire(inv); } catch { }
+            try { if (inv != null && inv.part != null) GameEvents.onModuleInventoryChanged.Fire(inv); } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoTrade:327", swallowedEx); }
         }
 
         /// <summary>How many of a part one inventory slot holds (its ModuleCargoPart stackableQuantity).</summary>
@@ -349,7 +349,7 @@ namespace Xenobiology
                 foreach (var sp in Slots(inv)) if (HasRoom(sp, part)) room += sp.stackCapacity - sp.quantity;
                 for (int i = 0; i < inv.InventorySlots; i++) if (!inv.storedParts.ContainsKey(i)) empty++;
             }
-            catch { }
+            catch (Exception swallowedEx) { XenoLog.Swallowed("XenoTrade:352", swallowedEx); }
             return room + empty * StackSize(part);
         }
 
@@ -399,7 +399,7 @@ namespace Xenobiology
             if (checkOnly)
             {   // each kind needs its own stacks; count slots the plan would open
                 int slotsNeeded = 0, empty = 0;
-                try { for (int i = 0; i < inv.InventorySlots; i++) if (!inv.storedParts.ContainsKey(i)) empty++; } catch { }
+                try { for (int i = 0; i < inv.InventorySlots; i++) if (!inv.storedParts.ContainsKey(i)) empty++; } catch (Exception swallowedEx) { XenoLog.Swallowed("XenoTrade:402", swallowedEx); }
                 foreach (var kv in plan)
                 {
                     int top = 0; foreach (var sp in Slots(inv)) if (HasRoom(sp, kv.Key.part)) top += sp.stackCapacity - sp.quantity;
@@ -639,7 +639,7 @@ namespace Xenobiology
                     if (ap != null && ap.partPrefab != null && ap.partPrefab.FindModuleImplementing<ModuleXenoCommunicator>() != null) return true;
                 }
             }
-            catch { }
+            catch (Exception swallowedEx) { XenoLog.Swallowed("XenoTrade:642", swallowedEx); }
             return false;
         }
 

@@ -119,6 +119,15 @@ namespace Xenobiology
     {
         public static void Info(string m) { Debug.Log("[Xenobiology] " + m); }
         public static void Warn(string m) { Debug.LogWarning("[Xenobiology] " + m); }
+
+        static readonly System.Collections.Generic.HashSet<string> swallowed = new System.Collections.Generic.HashSet<string>();
+        /// <summary>For exceptions the caller can safely carry on from. Logs a warning the first time each
+        /// <paramref name="where"/> fails, then only in debug mode, so per-frame code can't flood KSP.log.</summary>
+        public static void Swallowed(string where, Exception e)
+        {
+            if (swallowed.Add(where)) Debug.LogWarning("[Xenobiology] " + where + " failed (ignored; logged once): " + e);
+            else if (XenoSettings.DebugMode) Debug.Log("[Xenobiology:dbg] " + where + ": " + e.Message);
+        }
         public static void Error(string m) { Debug.LogError("[Xenobiology] " + m); }
         public static void Dbg(string m) { if (XenoSettings.DebugMode) Debug.Log("[Xenobiology:dbg] " + m); }
     }

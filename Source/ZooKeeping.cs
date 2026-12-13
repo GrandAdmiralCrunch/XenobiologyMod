@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Xenobiology
 {
     /// <summary>
-    /// Careers at the Xenozoo (Round 9): keepers (scientists) slowly gain experience from their service, and earn
+    /// Careers at the Xenozoo: keepers (scientists) slowly gain experience from their service, and earn
     /// Final Frontier ribbons through the XENO_RIBBON system (trigger ZooKeeping: XB_ZooKeeper at 5 days, XB_HeadKeeper at 250).
     ///
     /// Experience uses KSP's own mechanism: entries in the kerbal's career log, of five types registered with

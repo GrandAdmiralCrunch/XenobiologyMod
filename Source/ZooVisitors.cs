@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Xenobiology
 {
     /// <summary>
-    /// Kerbal visitors on the zoo's paths (Round 6). They come in at the Guardian Gate, wander the footpath network
+    /// Kerbal visitors on the zoo's paths. They come in at the Guardian Gate, wander the footpath network
     /// (crossing the bridges), stop at the info kiosks to look at the animals, sit on benches, and go home through the
     /// gate. Some are children, some carry balloons. Attendance grows with the facility level and with the number of
     /// species on show, and falls off at night (a few night owls stay for the Night House).
@@ -130,7 +130,7 @@ namespace Xenobiology
             // the crowd you see follows the day's attendance (a few thousand a day fills the paths)
             int n = Mathf.Clamp(Mathf.RoundToInt(3f + (float)scen.visitorsPerDay / 45f), 3, 70);
             bool day = true;
-            try { day = Geo.IsDaylight(site.body, site.lat, site.lon); } catch { }
+            try { day = Geo.IsDaylight(site.body, site.lat, site.lon); } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooVisitors:133", swallowedEx); }
             return day ? n : Mathf.Max(2, n / 8);
         }
 

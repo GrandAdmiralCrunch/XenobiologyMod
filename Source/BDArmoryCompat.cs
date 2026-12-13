@@ -158,7 +158,7 @@ namespace Xenobiology
                 if (fRadarRed != null) fRadarRed.SetValue(ti, rcs);
                 if (fLockbreak != null) fLockbreak.SetValue(ti, 1f);
             }
-            catch { }
+            catch (Exception swallowedEx) { XenoLog.Swallowed("BDArmoryCompat:161", swallowedEx); }
         }
 
         static Vessel TIVessel(object ti)
