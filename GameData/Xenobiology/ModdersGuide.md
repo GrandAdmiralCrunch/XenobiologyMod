@@ -37,6 +37,7 @@ In game, press **Alt+F8** to open the debug window. It lists any config problems
 ## The node types
 
 ```
+XENO_PACK        one per pack: its name and the config format it was written for
 XENO_BIOSPHERE   one per world: "this body has life"
 XENO_CLADE       a branch of that world's tree of life (parent → child)
 XENO_LIFEFORM    a species: a leaf on the tree that spawns and moves
@@ -551,6 +552,55 @@ XENO_FEATURE
 While the evidence is partial, the target tree shows an "Anomalous origin?" node. Once the threshold is met, the event is announced. A dashed purple link then joins the two trees, and you can click it to jump between worlds.
 
 ---
+
+## Packs and the config format
+
+Declare your folder as a pack with one `XENO_PACK` node. Xenobiology lists installed packs in `KSP.log`, and warns players when a pack was written for a newer Core than they have.
+
+```
+XENO_PACK
+{
+    name = MyPlanetPackLife        // unique; usually your GameData folder name
+    displayName = My Planet Pack Life
+    author = you
+    version = 1.0                  // optional, shown in the log
+    format = 1                     // the config format this guide describes
+}
+```
+
+**Format 1** is the format described in this guide. It only goes up when a change would break existing packs or code listening to `XenoEvents`; new optional keys don't change it. `xeno_tool.py validate` checks `format` too.
+
+## Plugin API (C#)
+
+Other plugins can react to what happens in Xenobiology through `Xenobiology.XenoEvents`. These events are part of the stable API for format 1. A listener that throws is logged and skipped, and the other listeners still run.
+
+| Event | Arguments | When |
+|---|---|---|
+| `OnCreatureSpawned` | `CreatureController` | a creature is created: wild, lair resident, townsfolk or Xenozoo |
+| `OnCreatureKilled` | `CreatureController`, `Vessel` killer (may be null) | its health reaches zero; the corpse stays for a while |
+| `OnCreatureRemoved` | `CreatureController`, `XenoRemoval` | it leaves the world: `Despawned`, `Killed`, `Captured`, `Eaten` or `Transformed` |
+| `OnObserved` | `LifeformDef`, observer, biome, first sighting in the save | every observation |
+| `OnAchievement` | `XenoAchievementEvent` | discoveries, captures, analyses, fossils, clade and panspermia reveals, lair surveys |
+| `OnKnowledgeChanged` | none | anything in the save's knowledge changed; re-read `XenoScenario.Instance` |
+| `OnExtinction` | species name | a species went extinct in this save |
+
+```csharp
+using Xenobiology;
+
+[KSPAddon(KSPAddon.Startup.Flight, false)]
+public class MyListener : MonoBehaviour
+{
+    void Start()     { XenoEvents.OnCreatureRemoved += Removed; }
+    void OnDestroy() { XenoEvents.OnCreatureRemoved -= Removed; }
+
+    void Removed(CreatureController c, XenoRemoval why)
+    {
+        if (why == XenoRemoval.Eaten) Debug.Log(c.def.displayName + " was eaten on " + c.body.name);
+    }
+}
+```
+
+Reference `Xenobiology.dll` and add `:NEEDS[Xenobiology]` to any configs that depend on it. The definitions are in `XenoDatabase` (`Lifeforms`, `Clades`, `Biospheres`, `Fossils`, `Packs`) once `XenoDatabase.Loaded` is true.
 
 ## Hostile life: combat, hives and extinction (added in v0.2)
 

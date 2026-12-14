@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace Xenobiology
 {
+    /// <summary>What a creature is doing right now; rigs pick animations from it.</summary>
     public enum CreatureState { Idle, Wander, Alert, Flee, Approach, Follow, Sleep, Takeoff, Glide, Landing, Attack, Burrow, Underground, Emerge, Dive, Screech, Roar, Throw, Leap, Burst, Spent, Grab, Hold }
+
+    /// <summary>Drives a creature's model: a MODEL rig plays the model's clips, a PROCEDURAL rig moves generated limbs.</summary>
 
     public interface ICreatureRig
     {

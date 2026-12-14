@@ -22,6 +22,7 @@ namespace Xenobiology
         public static void Run()
         {
             if (OldLayout()) return;
+            PacksTooNew();
             if (XenoDatabase.Biospheres.Count == 0)
                 XenoLog.Info("No life packs installed (XenobiologyKerbin, XenobiologyKerbol or a planet pack): nothing will spawn");
             Missing.Clear();
@@ -85,6 +86,25 @@ namespace Xenobiology
             }
             catch (Exception e) { XenoLog.Swallowed("XenoInstallCheck.OldLayout", e); }
             return true;
+        }
+
+        /// <summary>A pack written for a newer config format than this Core: ask for a Core update rather than let it half-load.</summary>
+        static void PacksTooNew()
+        {
+            var tooNew = XenoDatabase.Packs.Values.Where(p => p.format > XenoDatabase.FormatVersion).ToList();
+            foreach (var p in XenoDatabase.Packs.Values)
+                XenoLog.Info("Pack: " + p.displayName + (string.IsNullOrEmpty(p.version) ? "" : " " + p.version) + " (format " + p.format + ")");
+            if (tooNew.Count == 0) return;
+            string list = string.Join("\n", tooNew.Select(p => "  • " + p.displayName + " (format " + p.format + ")").ToArray());
+            XenoLog.Error("Install check: packs need a newer Xenobiology (this one reads format " + XenoDatabase.FormatVersion + "): " + string.Join(", ", tooNew.Select(p => p.name).ToArray()));
+            try
+            {
+                PopupDialog.SpawnPopupDialog(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), "XenoPackFormat",
+                    "Xenobiology: update needed",
+                    "These packs were made for a newer version of Xenobiology, and may not work:\n\n" + list +
+                    "\n\nUpdate Xenobiology (Core) to the latest release.", "OK", false, HighLogic.UISkin);
+            }
+            catch (Exception e) { XenoLog.Swallowed("XenoInstallCheck.PacksTooNew", e); }
         }
 
         /// <summary>Same lookup as XenoTextures.Get, without loading the image: GameDatabase first, then PluginData.</summary>

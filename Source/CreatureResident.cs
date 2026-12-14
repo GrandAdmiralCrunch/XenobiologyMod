@@ -222,9 +222,13 @@ namespace Xenobiology
             throwTarget = null;
         }
 
+        /// <summary>Set just before the creature is destroyed, for XenoEvents.OnCreatureRemoved.</summary>
+        public XenoRemoval removal = XenoRemoval.Despawned;
+
         void OnDestroy()
         {
             if (heldRock != null) Destroy(heldRock);
+            if (def != null) XenoEvents.Removed(this, health != null && health.Dead ? XenoRemoval.Killed : removal);
         }
     }
 }

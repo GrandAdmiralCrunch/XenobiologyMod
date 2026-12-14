@@ -5,10 +5,15 @@ using UnityEngine;
 
 namespace Xenobiology
 {
+    /// <summary>Where a species lives and moves: on the ground, on or under water, in the air, or walking and gliding (Flyer).</summary>
     public enum Habitat { Ground, Water, Underwater, Air, Flyer }   // Flyer = walks on the ground, takes off and glides
+    /// <summary>How a species reacts to kerbals and vessels nearby.</summary>
     public enum Temperament { Skittish, Passive, Curious, Territorial }
+    /// <summary>When a species is active (or, for SLEEP, when it sleeps).</summary>
     public enum ActivityTime { Any, Day, Night }
+    /// <summary>The body generated for a PROCEDURAL creature.</summary>
     public enum BodyPlan { Quadruped, Hexapod, Serpent, Avian, Fish, Floater, Blob }
+    /// <summary>What a fossil outcrop looks like when it has no MODEL.</summary>
     public enum FossilForm { Shell, Bones, Trackway, Stromatolite, Amber }
 
     /// <summary>Visual description used by the procedural creature builder.</summary>
@@ -114,6 +119,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>FLIGHT {}: how an Air or Flyer species cruises, turns and climbs.</summary>
+
     public class FlightInfo
     {
         public float cruiseSpeed = 12f, minSpeed = 6f, maxSpeed = 24f;
@@ -152,6 +159,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>SLEEP {}: when and how long a species sleeps.</summary>
+
     public class SleepInfo
     {
         public ActivityTime sleepsAt = ActivityTime.Night;   // Night, Day, or Any (= naps only)
@@ -169,6 +178,8 @@ namespace Xenobiology
             return s;
         }
     }
+
+    /// <summary>ATTACK {}: a melee attack on kerbals and vessels.</summary>
 
     public class AttackInfo
     {
@@ -206,6 +217,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>MOUNT {}: a kerbal can ride this species.</summary>
+
     public class MountInfo
     {
         public string seat = "saddle";        // transform in the model the rider sits on
@@ -229,6 +242,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>BURROW {}: digs in, tunnels unseen and comes back up somewhere else.</summary>
+
     public class BurrowInfo
     {
         public float digTime = 1.5f, emergeTime = 1.2f;
@@ -247,6 +262,8 @@ namespace Xenobiology
             return b;
         }
     }
+
+    /// <summary>FLYBY {}: swoops past kerbals and landed vessels.</summary>
 
     public class FlybyInfo
     {
@@ -270,6 +287,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>SOUNDS {}: audio clips for each behaviour.</summary>
+
     public class SoundInfo
     {
         public string idle, alert, attack, flee, flyby, dig, roar, throwSound, impact, footstep;   // GameDatabase audio paths (no extension)
@@ -289,6 +308,8 @@ namespace Xenobiology
             return s;
         }
     }
+
+    /// <summary>THROW {}: hurls a projectile at targets in range, on a ballistic arc.</summary>
 
     public class ThrowInfo
     {
@@ -317,6 +338,8 @@ namespace Xenobiology
             return t;
         }
     }
+
+    /// <summary>ROAR {}: roars at intruders that come close; other wildlife nearby flees.</summary>
 
     public class RoarInfo
     {
@@ -470,6 +493,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>When a particle EMITTER on a creature plays.</summary>
+
     public enum EmitWhen { Always, Idle, Moving, Fleeing, Burst, Leap, Night, Provoked }
 
     /// <summary>EMITTER {}: a particle effect attached to the creature (bubbles, spores, motes, splashes).</summary>
@@ -562,6 +587,8 @@ namespace Xenobiology
         public ForestDef forest;                    // FOREST {}: a generated forest around the site (model optional)
     }
 
+    /// <summary>FLOCK {} inside XENO_LAIR: a group of creatures kept near a spot in the lair.</summary>
+
     public class LairFlock
     {
         public string lifeform; public LifeformDef def; public int min = 1, max = 3; public float spread = 30f;
@@ -569,6 +596,8 @@ namespace Xenobiology
         public float leash;              // > 0: the flock turns back when it strays further than this from where it was spawned
         public string variant;           // MODEL variant(s) (comma list: each member picks one at random)
     }
+
+    /// <summary>XENO_BIOSPHERE: one world's life, and the root of its tree.</summary>
 
     public class BiosphereDef
     {
@@ -578,6 +607,8 @@ namespace Xenobiology
         public bool extinct;                 // fossils only, nothing spawns alive
         public string url;
     }
+
+    /// <summary>XENO_CLADE: a branch of a tree of life, revealed in the Field Guide as evidence builds up.</summary>
 
     public class CladeDef
     {
@@ -594,6 +625,8 @@ namespace Xenobiology
         public CladeDef parentClade;
         public int depth;
     }
+
+    /// <summary>XENO_LIFEFORM: a species, with its looks, behaviour and where it lives.</summary>
 
     public class LifeformDef
     {
@@ -690,6 +723,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>XENO_FOSSIL: a fossil outcrop that can be studied for evidence about clades and panspermia.</summary>
+
     public class FossilDef
     {
         public string name, displayName, body, description, silhouette, portrait;
@@ -735,6 +770,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>XENO_PANSPERMIA: life carried from one world to another, linking two trees.</summary>
+
     public class PanspermiaDef
     {
         public string name, displayName, description, sourceClade, targetBiosphere, targetClade, mechanism, ageText;
@@ -743,6 +780,13 @@ namespace Xenobiology
         public CladeDef source;
         public BiosphereDef target;
         public CladeDef targetCladeDef;      // the lineage that was seeded (default: the biosphere's root)
+    }
+
+    /// <summary>XENO_PACK: a content pack declaring itself, so Core can name it in messages and check it fits.</summary>
+    public class PackDef
+    {
+        public string name, displayName, author, version, url;
+        public int format;          // the config format the pack was written for (XenoDatabase.FormatVersion)
     }
 
     /// <summary>
@@ -759,8 +803,16 @@ namespace Xenobiology
         public static readonly Dictionary<string, LairDef> Lairs = new Dictionary<string, LairDef>();
         public static readonly Dictionary<string, MicrobeDef> Microbes = new Dictionary<string, MicrobeDef>();
         public static readonly Dictionary<string, FeatureDef> Features = new Dictionary<string, FeatureDef>();
+        public static readonly Dictionary<string, PackDef> Packs = new Dictionary<string, PackDef>();
         public static readonly List<string> Problems = new List<string>();
         public static bool Loaded;
+
+        /// <summary>
+        /// The config format and public API this Core understands. A pack sets XENO_PACK { format = N } to the version it
+        /// was written for; Core warns when a pack needs a newer one. Raised only for changes that break existing packs
+        /// or listeners of XenoEvents.
+        /// </summary>
+        public const int FormatVersion = 1;
 
         public static string NormBiome(string b)
         {
@@ -792,6 +844,18 @@ namespace Xenobiology
         public static void Load()
         {
             Biospheres.Clear(); Clades.Clear(); Lifeforms.Clear(); Fossils.Clear(); Panspermia.Clear(); Lairs.Clear(); Microbes.Clear(); Features.Clear(); Problems.Clear();
+            Packs.Clear();
+
+            foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs("XENO_PACK"))
+            {
+                ConfigNode n = url.config;
+                var pk = new PackDef { url = url.url, name = n.GetValue("name"), displayName = n.GetValue("displayName"), author = n.GetValue("author"), version = n.GetValue("version") };
+                if (string.IsNullOrEmpty(pk.name)) { Problem("XENO_PACK without a name in " + url.url); continue; }
+                if (string.IsNullOrEmpty(pk.displayName)) pk.displayName = pk.name;
+                if (!n.TryGetValue("format", ref pk.format)) Problem("XENO_PACK " + pk.name + ": no format (this Core uses format " + FormatVersion + ")");
+                if (Packs.ContainsKey(pk.name)) Problem("XENO_PACK " + pk.name + " is declared twice");
+                Packs[pk.name] = pk;
+            }
 
             foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs("XENO_BIOSPHERE"))
             {

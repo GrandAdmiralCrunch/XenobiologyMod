@@ -115,6 +115,8 @@ namespace Xenobiology
         }
     }
 
+    /// <summary>Writes to KSP.log with the [Xenobiology] prefix.</summary>
+
     public static class XenoLog
     {
         public static void Info(string m) { Debug.Log("[Xenobiology] " + m); }

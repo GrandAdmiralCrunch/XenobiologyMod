@@ -93,7 +93,7 @@ namespace Xenobiology
             eatenTimer += dt; speed = 0f; targetSpeed = 0f;
             float t = eatenTimer / eatenDuration;
             if (t > 0.5f) transform.localScale = Vector3.one * Mathf.Lerp(1f, 0.05f, (t - 0.5f) / 0.5f);
-            if (t >= 1f || caughtBy == null) Destroy(gameObject);       // the spawner drops the null entry and respawns
+            if (t >= 1f || caughtBy == null) { removal = XenoRemoval.Eaten; Destroy(gameObject); }   // the spawner drops the null entry and respawns
         }
     }
 }

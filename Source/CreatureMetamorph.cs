@@ -58,6 +58,7 @@ namespace Xenobiology
                 if (p != null) p.EmergeAtSurface(heading);
             }
             metamorphing = false;
+            removal = XenoRemoval.Transformed;
             Destroy(gameObject);
         }
 

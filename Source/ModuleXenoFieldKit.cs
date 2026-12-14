@@ -241,6 +241,7 @@ namespace Xenobiology
             box.Store(c, who);
             if (XenoScenario.Instance != null) XenoScenario.Instance.RecordCapture(c.def, who);
             sp.Creatures.Remove(c);
+            c.removal = XenoRemoval.Captured;
             UnityEngine.Object.Destroy(c.gameObject);
             ScreenMessages.PostScreenMessage("<color=#7CFC9A>" + who + " coaxes the " + c.def.displayName + " into the " + box.part.partInfo.title + ".</color>", 4f, ScreenMessageStyle.UPPER_CENTER);
         }

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **For modders: public events.** `XenoEvents` now also has `OnCreatureSpawned`, `OnCreatureKilled`, `OnCreatureRemoved` (with the reason: despawned, killed, captured, eaten or transformed), `OnObserved`, `OnKnowledgeChanged` and `OnExtinction`. See "Plugin API" in the Modder's Guide.
+- **For modders: `XENO_PACK`.** Packs declare their name and the config format they were written for (format 1). KSP.log lists installed packs, and Xenobiology warns players when a pack needs a newer version.
 - **For modders:** `xeno_tool.py validate` now also catches circular panspermia ancestry, life stages or metamorphoses that loop, HUNT prey and METAMORPHOSIS targets that are missing or on another world, lair residents and flocks that are missing or on another world, and lifeform ids in `diet` followed by other words. A clade parent cycle no longer crashes the validator.
 - **Split into separate downloads.** Core (`Xenobiology`) has the plugin, Field Guide, parts and Xenozoo, and no creatures. Kerbin's life is in `XenobiologyKerbin`; Laythe, Eve, Jool, Duna and the moons are in `XenobiologyKerbol`. Install the ones you want, or build your own biospheres on Core alone. Cross-pack panspermia links appear when both packs are installed. **Delete the old `GameData/Xenobiology` before installing**; Xenobiology warns at the main menu if old files are left over.
 - **Install check.** At load, every model, silhouette and portrait the configs ask for is checked. If any are missing (an interrupted download or unzip), KSP.log lists them by mod folder and a dialog says which folder to reinstall (GitHub #1).

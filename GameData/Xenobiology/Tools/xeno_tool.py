@@ -25,6 +25,9 @@ import re
 import sys
 from collections import defaultdict
 
+# The config format of Xenobiology Core (XenoDatabase.FormatVersion); XENO_PACK nodes declare the one they were written for.
+FORMAT_VERSION = 1
+
 # --------------------------------------------------------------------------- cfg parsing
 
 class Node:
@@ -357,6 +360,22 @@ def validate(gamedata):
                 if nb not in seen:
                     seen.add(nb)
                     stack.append((nb, path + [nb]))
+
+    # packs: format must be one this validator (and the matching Core) understands
+    pack_names = set()
+    for pk in nodes.get("XENO_PACK", []):
+        pn = pk.get("name")
+        if not pn:
+            p(f"XENO_PACK without a name in {pk.src}")
+            continue
+        if pn in pack_names:
+            p(f"XENO_PACK {pn} is declared twice")
+        pack_names.add(pn)
+        fmt = pk.get("format")
+        if not fmt or not fmt.strip().isdigit():
+            p(f"XENO_PACK {pn}: format must be a whole number (this tool knows format {FORMAT_VERSION})")
+        elif int(fmt) > FORMAT_VERSION:
+            p(f"XENO_PACK {pn}: format {fmt} is newer than this tool understands ({FORMAT_VERSION}); update Xenobiology")
 
     # reachability of reveal thresholds
     # (the `seen` sets stop a parent cycle, already reported above, from recursing forever)

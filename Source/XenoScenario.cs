@@ -6,7 +6,10 @@ using UnityEngine;
 
 namespace Xenobiology
 {
+    /// <summary>How much of a clade or panspermia event the Field Guide shows.</summary>
     public enum RevealState { Hidden, Hinted, Revealed }
+
+    /// <summary>What this save knows about one species.</summary>
 
     public class SpeciesRecord
     {
@@ -17,6 +20,8 @@ namespace Xenobiology
         public string firstBiome = "";
     }
 
+    /// <summary>Where this save placed a lair, and what happened there.</summary>
+
     public class LairRecord
     {
         public string id;
@@ -26,6 +31,8 @@ namespace Xenobiology
         public int goldTaken, silverTaken;     // HOARD: coins carried off so far (CreatureDragon.cs)
         public double lastLootUT;
     }
+
+    /// <summary>What this save knows about one fossil type.</summary>
 
     public class FossilRecord
     {
@@ -187,6 +194,7 @@ namespace Xenobiology
                     "\nFirst observed by " + observer + " on " + l.body + (string.IsNullOrEmpty(biome) ? "" : " (" + biome + ")") + ".\n\n" + l.description);
             }
             r.observations++;
+            XenoEvents.Observed(l, observer, biome, isNew);
             OnObserved(l, isNew, observer, crew);
             Recompute(true);
             return isNew;
@@ -307,6 +315,7 @@ namespace Xenobiology
             }
 
             if (OnKnowledgeChanged != null) OnKnowledgeChanged();
+            XenoEvents.KnowledgeChanged();
             FlushEvents();
         }
 

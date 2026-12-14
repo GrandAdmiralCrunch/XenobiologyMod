@@ -246,6 +246,8 @@ namespace Xenobiology
         public CreatureHealth health { get { return target as CreatureHealth; } set { target = value; } }
     }
 
+    /// <summary>Hit points, hitboxes, death and the corpse of a creature with a HEALTH node.</summary>
+
     public class CreatureHealth : MonoBehaviour, IXenoDamageable
     {
         public CreatureController creature;
@@ -361,6 +363,7 @@ namespace Xenobiology
         {
             if (Dead) return;
             Dead = true; deathTime = Time.time;
+            if (creature != null) XenoEvents.Killed(creature, killer);
             XenoCombat.Living.Remove(this); XenoCombat.Targets.Remove(this);
             foreach (var c in boxes) if (c != null) { Geo.Hitboxes.Remove(c); Destroy(c.gameObject); }
             boxes.Clear(); hitbox = null;

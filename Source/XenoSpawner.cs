@@ -295,6 +295,7 @@ namespace Xenobiology
             c.variant = pickedVariant ?? "";
             c.Init(def, body, lat, lon, rng.Next());
             Creatures.Add(c);
+            XenoEvents.Spawned(c);
             XenoLog.Dbg("Spawned " + def.name + " at " + lat.ToString("F4") + "," + lon.ToString("F4"));
             if (def.colony != null && def.colony.def != null)
             {
