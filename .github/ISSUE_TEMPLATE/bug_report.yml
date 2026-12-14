@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Xenobiology doesn't work or looks wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Planet and biome
+      placeholder: e.g. Laythe, Shores
+  - type: checkboxes
+    id: packs
+    attributes:
+      label: Installed
+      options:
+        - label: Xenobiology (Core)
+        - label: Xenobiology Kerbin
+        - label: Xenobiology Kerbol System
+        - label: Aveina System
+        - label: Another planet pack or a rescale (name it below)
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Xenobiology 0.2.1, KSP 1.12.5
+  - type: textarea
+    id: log
+    attributes:
+      label: KSP.log
+      description: >
+        Attach KSP.log from the KSP folder (drag the file here). If a creature is missing or invisible, stand near where
+        it should be, press Alt+F8 and click "Log nearest creature" first, so the log says where it is.
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Your mod list, if it isn't a clean install.

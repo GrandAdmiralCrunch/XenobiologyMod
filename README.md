@@ -67,10 +67,12 @@ Settings (spawn density, creature limits, key bindings, spoiler-free mode, the X
 - Performance: the creature caps in `Settings.cfg` (`maxActiveCreatures`, `maxCreatureObjects`) are the main levers if your frame rate drops.
 
 ## Reporting bugs
-Open an [issue](../../issues) with:
-- what you were doing, and on which planet and biome;
-- your `KSP.log` (in the KSP folder); lines from Xenobiology start with `[Xenobiology]`;
-- your mod list, if it isn't a clean install.
+Open an [issue](../../issues) with the bug report form. Attach your `KSP.log` (in the KSP folder); lines from Xenobiology start with `[Xenobiology]`.
+
+If a creature is missing or invisible, stand where it should be, press Alt+F8 and click **Log nearest creature** before you send the log.
+
+## Contributing
+To give life to your own planets, or to send fixes, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Building from source
 The plugin source is in `Source/`. With the .NET SDK installed:
