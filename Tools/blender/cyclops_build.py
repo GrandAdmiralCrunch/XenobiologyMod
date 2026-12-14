@@ -194,7 +194,7 @@ if STEP != "model":
         col = N.mix(col, hair, N.is_part(4)); col = N.mix(col, mouth, N.is_part(5)); col = N.mix(col, bark, N.is_part(6))
         glow = N.mix((0, 0, 0), (0.45, 0.28, 0.02), N.m('MULTIPLY', N.is_part(3), N.m('LESS_THAN', N.m('DIVIDE', rr, 1.35), 0.47)))
         return col, glow
-    bake_and_material(body, NAME, os.path.join(XENO_DIR, "Models", "Kerbin", "Cyclops"), nodes, res=2048, glow_res=256)
+    bake_and_material(body, NAME, os.path.join(models_dir("Kerbin"), "Cyclops"), nodes, res=2048, glow_res=256)
 
     # ---------------------------------------------------------------- animations
     A = Anim(rig)
@@ -282,7 +282,7 @@ if STEP != "model":
     clips = A.bake([("idle", idle, 150, 5, False), ("walk", walk, 78, 3, False), ("roar", roar, 90, 3, True),
                     ("throw", throw, 96, 2, True), ("smash", smash, 66, 2, True), ("sleep", sleep, 150, 5, False)], default="walk")
     result["clips"] = clips
-    result["export"] = export_mu(NAME, os.path.join(XENO_DIR, "Models", "Kerbin", "Cyclops", "cyclops.mu"), lods=(0.4, 0.15))   # Phase 5.1 mesh LODs
+    result["export"] = export_mu(NAME, os.path.join(models_dir("Kerbin"), "Cyclops", "cyclops.mu"), lods=(0.4, 0.15))   # Phase 5.1 mesh LODs
     # ---------------------------------------------------------------- review renders + icons
     cam, g = stage_setup()
     for clip, f, nm in (("idle", 0, "idle"), ("walk", 20, "walk"), ("roar", 40, "roar"), ("throw", 55, "throw"), ("smash", 30, "smash"), ("sleep", 0, "sleep")):

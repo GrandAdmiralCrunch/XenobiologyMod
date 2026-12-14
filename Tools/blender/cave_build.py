@@ -7,7 +7,7 @@ exec(open(os.path.join(TOOLS, "xeno_blend.py"), encoding="utf-8").read(), global
 NAME = "cyclops_cave"
 random.seed(77)
 scn = new_scene("CyclopsCave")
-OUT = os.path.join(XENO_DIR, "Models", "Kerbin", "CyclopsCave")
+OUT = os.path.join(models_dir("Kerbin"), "CyclopsCave")
 
 # ---------------------------------------------------------------- hill mass (metaballs) -> remesh
 sk = Skel()

@@ -6,7 +6,16 @@ from mathutils import Vector, Matrix, Quaternion, noise
 from mathutils.bvhtree import BVHTree
 
 KSP_GAMEDATA = r"C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program\GameData"
-XENO_DIR = os.path.join(KSP_GAMEDATA, "Xenobiology")
+XENO_DIR = os.path.join(KSP_GAMEDATA, "Xenobiology")                 # Core: plugin, parts, Xenozoo
+KERBIN_DIR = os.path.join(KSP_GAMEDATA, "XenobiologyKerbin")         # Kerbin's life
+KERBOL_DIR = os.path.join(KSP_GAMEDATA, "XenobiologyKerbol")         # the rest of the stock system
+
+def models_dir(world):
+    """Where a world's creature and lair models go."""
+    return os.path.join(KERBIN_DIR, "Models") if world == "Kerbin" else os.path.join(KERBOL_DIR, "Models", world)
+
+def fossils_dir(world):
+    return os.path.join(KERBIN_DIR, "Models", "Fossils") if world == "Kerbin" else os.path.join(KERBOL_DIR, "Models", "Fossils", world)
 PREVIEW_DIR = os.path.join(os.path.dirname(KSP_GAMEDATA), "XenobiologyDev", "previews")   # outside GameData!
 
 # ============================================================================ scene

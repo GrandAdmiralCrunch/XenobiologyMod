@@ -40,15 +40,19 @@ Optional:
 - **Kerbal Konstructs** is not needed, even for the Xenozoo.
 
 ## Installation
-1. Download `Xenobiology-0.2.1.zip` from the [Releases](../../releases) page.
-2. Copy the `GameData/Xenobiology` folder from the zip into your KSP `GameData` folder.
-3. Make sure ModuleManager is installed.
+Xenobiology comes in separate downloads from the [Releases](../../releases) page. Install Core plus whichever life you want:
 
-The download is large (about 370 MB unpacked), because every creature is a full 3D model with textures.
+| Download | Folder | Size unpacked | Contents |
+|---|---|---|---|
+| **Xenobiology** (required) | `Xenobiology` | 24 MB | Plugin, Field Guide, parts, Xenozoo. No creatures on its own. |
+| Xenobiology Kerbin | `XenobiologyKerbin` | 240 MB | Kerbin's 63 species, 12 fossils and lairs |
+| Xenobiology Kerbol System | `XenobiologyKerbol` | 145 MB | Laythe, Eve, Jool and Duna: 44 species and 18 fossils |
 
-To update from 0.1.0, delete the old `GameData/Xenobiology` folder first, then install the new one. Your discoveries are kept in your saves.
+Copy each zip's `GameData` folders into your KSP `GameData` folder, and make sure ModuleManager is installed. With both Kerbin and Kerbol installed, the panspermia links between Duna, Kerbin, Laythe and Jool appear in the Field Guide.
 
-To uninstall, delete `GameData/Xenobiology`. Discoveries are stored in each save (a `XenoScenario` node), and KSP ignores that node while the mod is missing.
+**Updating from 0.2 or earlier:** delete the old `GameData/Xenobiology` folder first. It used to hold all the creatures, and the old copies would load twice. Xenobiology warns you at the main menu if it finds them. Your discoveries are kept in your saves.
+
+To uninstall, delete the folders. Discoveries are stored in each save (a `XenoScenario` node), and KSP ignores that node while the mod is missing.
 
 ## Playing
 1. Land on Kerbin (or Laythe, or Eve...) and go on EVA. Wildlife appears a few hundred metres around you.
@@ -63,10 +67,12 @@ Settings (spawn density, creature limits, key bindings, spoiler-free mode, the X
 - Performance: the creature caps in `Settings.cfg` (`maxActiveCreatures`, `maxCreatureObjects`) are the main levers if your frame rate drops.
 
 ## Reporting bugs
-Open an [issue](../../issues) with:
-- what you were doing, and on which planet and biome;
-- your `KSP.log` (in the KSP folder); lines from Xenobiology start with `[Xenobiology]`;
-- your mod list, if it isn't a clean install.
+Open an [issue](../../issues) with the bug report form. Attach your `KSP.log` (in the KSP folder); lines from Xenobiology start with `[Xenobiology]`.
+
+If a creature is missing or invisible, stand where it should be, press Alt+F8 and click **Log nearest creature** before you send the log.
+
+## Contributing
+To give life to your own planets, or to send fixes, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Building from source
 The plugin source is in `Source/`. With the .NET SDK installed:

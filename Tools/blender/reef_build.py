@@ -12,7 +12,7 @@ TOOLS = os.path.join(r"C:\Program Files (x86)\Steam\steamapps\common\Kerbal Spac
 exec(open(os.path.join(TOOLS, "xeno_blend.py"), encoding="utf-8").read(), globals())
 NAME = "coral_reef"
 DEV = os.path.join(os.path.dirname(PREVIEW_DIR), "reef")
-OUT = os.path.join(XENO_DIR, "Models", "Kerbin", "CoralReef")
+OUT = os.path.join(models_dir("Kerbin"), "CoralReef")
 STEP = globals().get("STEP", "all")            # "all" | "model" (no bake/export) | "renders"
 LOW_TRIS = globals().get("LOW_TRIS", 140000)
 random.seed(77)

@@ -55,7 +55,7 @@ SPECIES = [
          diet="kerbin_rockstrider, kerbin_scuttler, kerbin_springhopper, anything that sleeps too near its dune",
          desc="A sand-coloured constrictor nine metres long, blotched with dark brown saddles, the largest legless animal on Kerbin. It lies half-buried in the dunes for weeks between meals. Disturb it and it rears its head, hisses like a leaking fuel line and lunges; the strike is a shove rather than a bite, but it sends a kerbal sprawling.",
          blocks=[("ATTACK", dict(range=3.5, knockback=6, cooldown=8, duration=1.0, hitTime=0.4)),
-                 ("SOUNDS", dict(alert="Xenobiology/Sounds/anaconda_hiss", attack="Xenobiology/Sounds/anaconda_hiss", volume=0.8, range=120))],
+                 ("SOUNDS", dict(alert="XenobiologyKerbin/Sounds/anaconda_hiss", attack="XenobiologyKerbin/Sounds/anaconda_hiss", volume=0.8, range=120))],
          model=dict(idleAnim="rest", moveAnim="slither", fleeAnim="bolt", alertAnim="rear", attackAnim="strike", moveAnimSpeed=1.024, fleeAnimSpeed=2.5),  # clips from Tools/xeno_serpent_clips.py
          proc=("Serpent", "0.72,0.6,0.4,1", "0.27,0.19,0.11,1", 0)),
     dict(name="seatortoise", clade="kerbin_testudinata", display="Sea Tortoise", sci="Thalassochelys kerbinensis", habitat="Ground", biomes="Shores, Water",
@@ -69,7 +69,7 @@ SPECIES = [
          extra=dict(waterline=0.35, groupSpread=7), diet="kerbin_glassfin, squid, shellfish",
          desc="A white whale with a bulging, squashy forehead (the melon), a permanent smile and no dorsal fin. Pods swim up to splashed-down capsules to look at them, turning their heads on unusually flexible necks, and chatter in whistles, squeals and clicks that carry through the hull. Sailors call them the canaries of the sea.",
          blocks=[("EMITTER", dict(kind="Steam", when="Moving", offset="0,0.5,1.4", rate=0.6, lifetime=2, speed=2.5, size=0.4, sizeGrow=2, radius=0.15, color="0.9,0.92,0.95,0.35", colorEnd="0.95,0.95,0.95,0")),
-                 ("SOUNDS", dict(idle="Xenobiology/Sounds/beluga_song", alert="Xenobiology/Sounds/beluga_song", idleInterval=15, volume=0.9, range=400))],
+                 ("SOUNDS", dict(idle="XenobiologyKerbin/Sounds/beluga_song", alert="XenobiologyKerbin/Sounds/beluga_song", idleInterval=15, volume=0.9, range=400))],
          model=dict(idleAnim="idle", moveAnim="swim", fleeAnim="swim", alertAnim="alert", moveAnimSpeed=1.5, fleeAnimSpeed=4), proc=("Fish", "0.9,0.92,0.94,1", "0.7,0.72,0.75,1", 0)),
     dict(name="manowar", clade="kerbin_colonomedusae", display="Bluesail Man o' War", sci="Pneumatophora velifera", habitat="Water", biomes="Water, Shores",
          active="Any", temper="Passive", group="3, 10", rarity=2, territory=0.45, size=1.2, speed=0.3, flee=0.5, alert=6, fleeD=2, observe=20, science=12,
@@ -100,7 +100,7 @@ SPECIES = [
          desc="A bay horse with a black mane, tail and stockings, living in loose herds on the open plains. They are unusually calm around kerbals, and anyone can climb on one simply by walking up to it. A ridden horse walks, trots and gallops at nearly 13 m/s: the fastest way to cross the grasslands without fuel.",
          blocks=[("SLEEP", dict(sleepsAt="Night", napChance=0.05, wakeDistance=5, wakeChance=0.4)),
                  ("MOUNT", dict(seat="saddle", seatOffset="0,0.15,0", mountRange=4.5, requireAsleep="false", walkSpeed=3, runSpeed=13, turnRate=75)),
-                 ("SOUNDS", dict(idle="Xenobiology/Sounds/horse_whinny", alert="Xenobiology/Sounds/horse_whinny", idleInterval=30, volume=0.9, range=400))],
+                 ("SOUNDS", dict(idle="XenobiologyKerbin/Sounds/horse_whinny", alert="XenobiologyKerbin/Sounds/horse_whinny", idleInterval=30, volume=0.9, range=400))],
          model=dict(idleAnim="graze", moveAnim="walk", fleeAnim="run", alertAnim="vigil", moveAnimSpeed=1.4, fleeAnimSpeed=11.23), proc=("Quadruped", "0.47,0.26,0.13,1", "0.08,0.07,0.06,1", 0)),
     dict(name="megalodon", clade="kerbin_selachopinna", display="Megalodon", sci="Carcharokerbus megalodon", habitat="Underwater", biomes="Water",
          active="Any", temper="Curious", group="1, 1", rarity=0.3, territory=0.25, size=16, speed=3, flee=8, alert=150, fleeD=15, observe=80, science=40,
@@ -121,7 +121,7 @@ FOSSILS = [
          desc="A serrated triangle of black enamel as big as a kerbal's hand, weathering out of old shoreline sandstone. Sharks shed thousands of teeth in a lifetime, so the teeth are what survives. For years nobody believed an animal with teeth this size was still alive."),
 ]
 
-LAIR = dict(name="kerbin_glowworm_grotto", displayName="Glowworm Grotto", model="Xenobiology/Models/Kerbin/GlowwormGrotto/glowworm_grotto", resident="kerbin_glowworm",
+LAIR = dict(name="kerbin_glowworm_grotto", displayName="Glowworm Grotto", model="XenobiologyKerbin/Models/GlowwormGrotto/glowworm_grotto", resident="kerbin_glowworm",
             latitude=45.0, longitude=135.5, searchRadius=20000, minAltitude=120, maxAltitude=3000, footprint=26, sink=0.3, heading=-1,
             loadRange=6000, residentRange=1500, discoverRange=12000, leash=4, entrance="entrance", den="den", pen="pen", scienceValue=60,
             description="A fern-hung limestone outcrop in the far northern highlands, about 50 km south-west of the Woomerang launch site. A stream runs out of its mouth from a domed chamber deep inside.",
@@ -146,7 +146,7 @@ def emit():
     for s in SPECIES:
         n = "kerbin_" + s["name"]; cap = s["name"][0].upper() + s["name"][1:]
         L += ["XENO_LIFEFORM", "{", "    name = " + n, "    body = Kerbin", "    clade = " + s["clade"], "    displayName = " + s["display"],
-              "    scientificName = " + s["sci"], "    silhouette = Xenobiology/Textures/Silhouettes/" + n, "    portrait = Xenobiology/Textures/Portraits/" + n,
+              "    scientificName = " + s["sci"], "    silhouette = XenobiologyKerbin/Textures/Silhouettes/" + n, "    portrait = XenobiologyKerbin/Textures/Portraits/" + n,
               "    habitat = " + s["habitat"]]
         if s["biomes"]: L.append("    biomes = " + s["biomes"])
         if s["active"] != "Any": L.append("    activeTime = " + s["active"])
@@ -156,7 +156,7 @@ def emit():
         for k, v in s.get("extra", {}).items(): L.append("    %s = %s" % (k, v))
         L += ["    diet = " + s["diet"], "    description = " + s["desc"]]
         for bn, bd in s.get("blocks", []): L += blk(bn, bd)
-        md = {"path": "Xenobiology/Models/Kerbin/%s/%s" % (cap, s["name"])}; md.update(s["model"])
+        md = {"path": "XenobiologyKerbin/Models/%s/%s" % (cap, s["name"])}; md.update(s["model"])
         L += blk("MODEL", md)
         plan, c1, c2, span = s["proc"]
         pr = {"bodyPlan": plan, "color": c1, "accentColor": c2, "bodyLength": 0.8, "bodyWidth": 0.3}
@@ -165,11 +165,11 @@ def emit():
     L.append("// ------------------------------------------------------------ fossils")
     for f in FOSSILS:
         L += ["XENO_FOSSIL", "{", "    name = " + f["name"], "    body = Kerbin", "    displayName = " + f["display"],
-              "    silhouette = Xenobiology/Textures/Silhouettes/fossil_" + f["name"], "    portrait = Xenobiology/Textures/Portraits/fossil_" + f["name"],
+              "    silhouette = XenobiologyKerbin/Textures/Silhouettes/fossil_" + f["name"], "    portrait = XenobiologyKerbin/Textures/Portraits/fossil_" + f["name"],
               "    form = " + f["form"], "    kind = " + f["kind"], "    biomes = " + f["biomes"], "    evidenceFor = " + f["evidence"], "    evidence = 1",
               "    age = " + f["age"], "    color = " + f["color"], "    rarity = %g" % f["rarity"], "    minLevel = %d" % f["minLevel"],
               "    studyTime = %d" % f["study"], "    scienceValue = %d" % f["science"], "    description = " + f["desc"]]
-        L += blk("MODEL", {"path": "Xenobiology/Models/Fossils/Kerbin/" + f["name"]}) + ["}", ""]
+        L += blk("MODEL", {"path": "XenobiologyKerbin/Models/Fossils/" + f["name"]}) + ["}", ""]
     L.append("// ------------------------------------------------------------ the Glowworm Grotto (home of the Lantern Glowworms)")
     d = dict(LAIR); L += ["XENO_LAIR", "{", "    name = " + d.pop("name"), "    body = Kerbin"] + ["    %s = %s" % (k, v) for k, v in d.items()] + ["}", ""]
     return "\n".join(L)

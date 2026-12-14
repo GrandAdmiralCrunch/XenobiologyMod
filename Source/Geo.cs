@@ -81,19 +81,27 @@ namespace Xenobiology
         }
 
         /// <summary>Precise ground altitude using loaded terrain colliders when available.</summary>
-        public static double GroundAltitude(CelestialBody b, double lat, double lon, double guess, out Vector3 normal, double headroom = 60.0)
+        /// <param name="deepRetry">If the ray misses, try again from DeepHeadroom metres up. A ray that starts below the
+        /// real ground passes out through the back of the terrain mesh and hits nothing, so a creature placed too low
+        /// (rescaled or re-sculpted terrain, where the guess can be off by hundreds of metres) would stay buried:
+        /// heard but not seen. Not for townsfolk, whose short ray keeps roofs from catching them.</param>
+        public static double GroundAltitude(CelestialBody b, double lat, double lon, double guess, out Vector3 normal, double headroom = 60.0, bool deepRetry = false)
         {
             normal = Vector3.zero;
             Vector3d top = b.GetWorldSurfacePosition(lat, lon, guess + headroom);
             Vector3d up = (top - b.position).normalized;
             RaycastHit hit;
-            if (RaycastScenery(top, -up, out hit, (float)headroom + 140f))
+            if (RaycastScenery(top, -up, out hit, (float)headroom + 140f)
+                || (deepRetry && headroom < DeepHeadroom
+                    && RaycastScenery(b.GetWorldSurfacePosition(lat, lon, guess + DeepHeadroom), -up, out hit, (float)DeepHeadroom + 140f)))
             {
                 normal = hit.normal;
                 return b.GetAltitude(hit.point);
             }
             return guess;
         }
+
+        public const double DeepHeadroom = 800.0;
 
         public static Vector3 Up(CelestialBody b, Vector3d worldPos) { return (worldPos - b.position).normalized; }
 

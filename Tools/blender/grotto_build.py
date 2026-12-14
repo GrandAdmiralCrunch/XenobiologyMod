@@ -12,7 +12,7 @@ exec(open(os.path.join(TOOLS, "xeno_blend.py"), encoding="utf-8").read(), global
 NAME = "glowworm_grotto"
 random.seed(2611)
 scn = new_scene("GlowwormGrotto")
-OUT = os.path.join(XENO_DIR, "Models", "Kerbin", "GlowwormGrotto")
+OUT = os.path.join(models_dir("Kerbin"), "GlowwormGrotto")
 STEP = globals().get("STEP", "all")
 FLOOR = 1.2                                  # cave floor height in the model (the model is sunk ~0.3 m: floor ~0.9 m above terrain)
 def F(y):                                    # floor height along the passage: flat inside, a ramp that dips below ground at the mouth

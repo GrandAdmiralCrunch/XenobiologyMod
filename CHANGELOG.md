@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- **For modders:** `xeno_tool.py validate` now also catches circular panspermia ancestry, life stages or metamorphoses that loop, HUNT prey and METAMORPHOSIS targets that are missing or on another world, lair residents and flocks that are missing or on another world, and lifeform ids in `diet` followed by other words. A clade parent cycle no longer crashes the validator.
+- **Split into separate downloads.** Core (`Xenobiology`) has the plugin, Field Guide, parts and Xenozoo, and no creatures. Kerbin's life is in `XenobiologyKerbin`; Laythe, Eve, Jool, Duna and the moons are in `XenobiologyKerbol`. Install the ones you want, or build your own biospheres on Core alone. Cross-pack panspermia links appear when both packs are installed. **Delete the old `GameData/Xenobiology` before installing**; Xenobiology warns at the main menu if old files are left over.
+- **Install check.** At load, every model, silhouette and portrait the configs ask for is checked. If any are missing (an interrupted download or unzip), KSP.log lists them by mod folder and a dialog says which folder to reinstall (GitHub #1).
+- **Creatures no longer stay buried on rescaled or re-sculpted terrain.** If a creature was placed below the real ground, its ground check could never find the surface again, so you could hear it but not see it. The check now retries from higher up.
+- **Alt+F8 shows the nearest creature**: its distance, height above the ground and whether it is being drawn. **Log nearest creature** writes this to KSP.log for bug reports.
+
 ## 0.2.1 (2026-12-13): bug fixes
 - **Story contracts no longer fail the moment they are accepted** (GitHub #7, reported by Gutigwolfe). Every `XENO_STORY` contract was given a zero-length deadline. Story contracts now have no deadline unless the story sets `deadlineYears`, and contracts saved under 0.2.0 are repaired on load.
 - **Settlement roads sit on the ground and can be walked on** (GitHub #6, reported by Raptor22a). Roads, plazas and walls measured from far away could lock at a coarse terrain height and float 1 to 1.5 m up. Only nearby measurements settle now, and road, path and paving meshes get colliders, so kerbals and townsfolk stand on them.

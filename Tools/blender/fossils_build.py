@@ -6,7 +6,7 @@
 # Inside Blender:  exec(src, {"__name__": "__xeno__", "FOSSIL": "duna_ammonoid" | "all" | "Duna" | [names], "STEP": "model" | "all"})
 #   STEP "model": geometry + live material + review renders only (fast)
 #   STEP "all":   + texture bake, .mu export, portrait + silhouette mask
-# Output: GameData/Xenobiology/Models/Fossils/<Body>/<name>.mu (+ <name>_diffuse.png)
+# Output: GameData/XenobiologyKerbin/Models/Fossils/<name>.mu (Kerbin) or GameData/XenobiologyKerbol/Models/Fossils/<Body>/<name>.mu (+ <name>_diffuse.png)
 # Conventions: Z up, the bedding plane sits around Z = 0.1, slab edges reach Z = -0.17 (always under the ground).
 # Texture ids ("part" face attribute): 0 rock, 1 fossil, 2 fossil secondary, 3 dark (chitin / sockets), 4 crystal / glass.
 import bpy, bmesh, os, math, random, json
@@ -1097,11 +1097,11 @@ def build(name):
     P = S['pal']; res = {"tris": len(obj.data.polygons), "verts": len(obj.data.vertices), "size": [round(f.sx, 2), round(f.sy, 2)], "kind": S['kind'], "body": S['body']}
     if STEP == "model":
         preview_material(obj, name, P); res.update(render_views(name, root, S, f, False)); return res
-    out_dir = os.path.join(XENO_DIR, "Models", "Fossils", S['body'])
+    out_dir = fossils_dir(S['body'])
     fossil_uv(obj)
     fossil_bake(obj, name, out_dir, P, S['res'])
     res.update(export_mu(name, os.path.join(out_dir, name + ".mu")))
-    res["model"] = "Xenobiology/Models/Fossils/%s/%s" % (S['body'], name)
+    res["model"] = ("XenobiologyKerbin/Models/Fossils/%s" % name) if S['body'] == "Kerbin" else ("XenobiologyKerbol/Models/Fossils/%s/%s" % (S['body'], name))
     res.update(render_views(name, root, S, f, True))
     res["silmask"] = silmask(name, obj, f)
     return res

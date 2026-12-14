@@ -175,7 +175,7 @@ def emit():
     for s in SPECIES:
         n = "kerbin_" + s["name"]; cap = s["name"][0].upper() + s["name"][1:]
         L += ["XENO_LIFEFORM", "{", "    name = " + n, "    body = Kerbin", "    clade = " + s["clade"], "    displayName = " + s["display"],
-              "    scientificName = " + s["sci"], "    silhouette = Xenobiology/Textures/Silhouettes/" + n, "    portrait = Xenobiology/Textures/Portraits/" + n,
+              "    scientificName = " + s["sci"], "    silhouette = XenobiologyKerbin/Textures/Silhouettes/" + n, "    portrait = XenobiologyKerbin/Textures/Portraits/" + n,
               "    habitat = " + s["habitat"], "    biomes = " + s["biomes"]]
         if s["active"] != "Any": L.append("    activeTime = " + s["active"])
         L += ["    temperament = " + s["temper"], "    groupSize = " + s["group"], "    rarity = %g" % s["rarity"], "    territoryChance = %g" % s["territory"],
@@ -188,8 +188,8 @@ def emit():
         if "sleep" in s: L += blk("SLEEP", s["sleep"])
         if "attack" in s: L += blk("ATTACK", s["attack"])
         if "roar" in s: L += blk("ROAR", s["roar"])
-        if "sounds" in s: L += blk("SOUNDS", {k: ("Xenobiology/Sounds/" + v if isinstance(v, str) else v) for k, v in s["sounds"].items()})
-        m = dict(s["model"]); md = {"path": "Xenobiology/Models/Kerbin/%s/%s" % (cap, s["name"])}
+        if "sounds" in s: L += blk("SOUNDS", {k: ("XenobiologyKerbin/Sounds/" + v if isinstance(v, str) else v) for k, v in s["sounds"].items()})
+        m = dict(s["model"]); md = {"path": "XenobiologyKerbin/Models/%s/%s" % (cap, s["name"])}
         if m.pop("BIRD_CLIPS", None):
             for kv in BIRD_CLIPS.split(", "):
                 k, v = kv.split(" = "); md[k] = v
@@ -204,11 +204,11 @@ def emit():
     L.append("// ------------------------------------------------------------ fossils")
     for f in FOSSILS:
         L += ["XENO_FOSSIL", "{", "    name = " + f["name"], "    body = Kerbin", "    displayName = " + f["display"],
-              "    silhouette = Xenobiology/Textures/Silhouettes/fossil_" + f["name"], "    portrait = Xenobiology/Textures/Portraits/fossil_" + f["name"],
+              "    silhouette = XenobiologyKerbin/Textures/Silhouettes/fossil_" + f["name"], "    portrait = XenobiologyKerbin/Textures/Portraits/fossil_" + f["name"],
               "    form = " + f["form"], "    kind = " + f["kind"], "    biomes = " + f["biomes"], "    evidenceFor = " + f["evidence"], "    evidence = 1",
               "    age = " + f["age"], "    color = " + f["color"], "    rarity = %g" % f["rarity"], "    minLevel = %d" % f["minLevel"],
               "    studyTime = %d" % f["study"], "    scienceValue = %d" % f["science"], "    description = " + f["desc"]]
-        L += blk("MODEL", {"path": "Xenobiology/Models/Fossils/Kerbin/" + f["name"]})
+        L += blk("MODEL", {"path": "XenobiologyKerbin/Models/Fossils/" + f["name"]})
         L += ["}", ""]
     return "\n".join(L)
 
