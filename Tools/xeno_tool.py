@@ -25,6 +25,9 @@ import re
 import sys
 from collections import defaultdict
 
+# The config format of Xenobiology Core (XenoDatabase.FormatVersion); XENO_PACK nodes declare the one they were written for.
+FORMAT_VERSION = 1
+
 # --------------------------------------------------------------------------- cfg parsing
 
 class Node:
@@ -252,8 +255,24 @@ def validate(gamedata):
             if cs not in species: p(f"lifeform {name}: COLONY species '{cs}' not defined")
             elif species[cs].get("body") != s.get("body"): p(f"lifeform {name}: COLONY species '{cs}' lives on another body")
         for d in split_list(s.get("diet")):
-            if re.match(r"^[a-z]+_[a-z0-9_]+$", d) and d not in species:
-                p(f"lifeform {name}: diet '{d}' looks like a lifeform id but is not defined")
+            w = d.split()[0] if d.split() else d
+            if re.match(r"^[a-z]+_[a-z0-9_]+$", w) and w not in species:
+                p(f"lifeform {name}: diet '{w}' looks like a lifeform id but is not defined")
+        if so and so in species and species[so].get("body") != s.get("body"):
+            p(f"lifeform {name}: lifeStageOf '{so}' lives on another body")
+        for kind, key in (("HUNT", "prey"), ("METAMORPHOSIS", "into")):
+            sub = s.child(kind)
+            if sub is None:
+                continue
+            tgt = sub.get(key)
+            if not tgt:
+                p(f"lifeform {name}: {kind} without {key}")
+            elif tgt == name:
+                p(f"lifeform {name}: {kind} {key} is itself")
+            elif tgt not in species:
+                p(f"lifeform {name}: {kind} {key} '{tgt}' not defined")
+            elif species[tgt].get("body") != s.get("body"):
+                p(f"lifeform {name}: {kind} {key} '{tgt}' lives on another body")
         if s.child("BURST") is not None and s.get("habitat", "Ground") == "Air":
             p(f"lifeform {name}: BURST on an Air creature will never trigger")
         hab = s.get("habitat", "Ground")
@@ -287,20 +306,96 @@ def validate(gamedata):
         if tc and (tc not in clades or clades[tc].get("biosphere") != pa.get("targetBiosphere")):
             p(f"panspermia {name}: targetClade '{tc}' is not a clade of {pa.get('targetBiosphere')}")
 
+    # life stages and metamorphoses that lead back to where they started
+    def next_stage(n):
+        return species[n].get("lifeStageOf") if n in species else None
+
+    def next_form(n):
+        m = species[n].child("METAMORPHOSIS") if n in species else None
+        return m.get("into") if m is not None else None
+
+    for label, nxt in (("lifeStageOf", next_stage), ("METAMORPHOSIS", next_form)):
+        reported = set()
+        for start in species:
+            chain, cur = [start], nxt(start)
+            while cur and cur in species and cur not in chain:
+                chain.append(cur)
+                cur = nxt(cur)
+            if cur in chain:
+                loop = chain[chain.index(cur):]
+                if not reported & set(loop):
+                    reported |= set(loop)
+                    p(f"lifeforms {' -> '.join(loop + [cur])}: {label} goes round in a circle")
+
+    # lairs: residents and flocks must exist on the lair's world
+    for lair in nodes.get("XENO_LAIR", []):
+        ln, body = lair.get("name"), lair.get("body")
+        refs = [("resident", lair.get("resident"))] + [("FLOCK lifeform", f.get("lifeform")) for f in lair.nodes if f.name == "FLOCK"]
+        for what, r in refs:
+            if not r:
+                continue
+            if r not in species:
+                p(f"lair {ln}: {what} '{r}' not defined")
+            elif body and species[r].get("body") != body:
+                p(f"lair {ln}: {what} '{r}' lives on another body")
+
+    # panspermia: no world may end up seeded by its own descendants
+    seeds = defaultdict(set)
+    for pa in pans.values():
+        src = clades.get(pa.get("sourceClade"))
+        if src is not None and pa.get("targetBiosphere") in bios:
+            seeds[src.get("biosphere")].add(pa.get("targetBiosphere"))
+    loops_seen = set()
+    for start in list(seeds):
+        stack, seen = [(start, [start])], set()
+        while stack:
+            cur, path = stack.pop()
+            for nb in seeds.get(cur, ()):
+                if nb == start:
+                    if frozenset(path) not in loops_seen:
+                        loops_seen.add(frozenset(path))
+                        p(f"panspermia: {' -> '.join(path + [nb])} is circular ancestry")
+                    stack = []
+                    break
+                if nb not in seen:
+                    seen.add(nb)
+                    stack.append((nb, path + [nb]))
+
+    # packs: format must be one this validator (and the matching Core) understands
+    pack_names = set()
+    for pk in nodes.get("XENO_PACK", []):
+        pn = pk.get("name")
+        if not pn:
+            p(f"XENO_PACK without a name in {pk.src}")
+            continue
+        if pn in pack_names:
+            p(f"XENO_PACK {pn} is declared twice")
+        pack_names.add(pn)
+        fmt = pk.get("format")
+        if not fmt or not fmt.strip().isdigit():
+            p(f"XENO_PACK {pn}: format must be a whole number (this tool knows format {FORMAT_VERSION})")
+        elif int(fmt) > FORMAT_VERSION:
+            p(f"XENO_PACK {pn}: format {fmt} is newer than this tool understands ({FORMAT_VERSION}); update Xenobiology")
+
     # reachability of reveal thresholds
-    def species_under(c):
+    # (the `seen` sets stop a parent cycle, already reported above, from recursing forever)
+    def species_under(c, seen=None):
+        seen = seen if seen is not None else set()
+        seen.add(c)
         out = [s for s in species.values() if s.get("clade") == c] + [m for m, cl in placed.items() if cl == c] * 2   # microbe: discovered + lab
         for ch in clades.values():
-            if ch.get("parent") == c:
-                out += species_under(ch.get("name"))
+            if ch.get("parent") == c and ch.get("name") not in seen:
+                out += species_under(ch.get("name"), seen)
         return out
 
-    def desc(c):
+    def desc(c, seen=None):
+        seen = seen if seen is not None else set()
+        seen.add(c)
         out = []
         for ch in clades.values():
-            if ch.get("parent") == c:
+            if ch.get("parent") == c and ch.get("name") not in seen:
                 out.append(ch.get("name"))
-                out += desc(ch.get("name"))
+                out += desc(ch.get("name"), seen)
         return out
 
     def fossil_points(target):

@@ -8,6 +8,16 @@ Put your content anywhere in GameData. Worlds that aren't installed are skipped 
 GameData/YourPlanetPack/Xenobiology/MyWorld.cfg
 ```
 
+Xenobiology ships as separate folders, and your pack only needs the first:
+
+| Folder | Contents |
+|---|---|
+| `Xenobiology` (Core) | The plugin, Field Guide, parts, Xenozoo, science and ribbons. No creatures. |
+| `XenobiologyKerbin` | Kerbin's life |
+| `XenobiologyKerbol` | Laythe, Eve, Jool, Duna and the moons |
+
+To add to Kerbin's or Laythe's tree instead of your own, guard those nodes with `:NEEDS[XenobiologyKerbin]` or `:NEEDS[XenobiologyKerbol]`.
+
 Check your work with the bundled tool. It catches broken links and thresholds that can never be reached:
 
 ```
@@ -27,6 +37,7 @@ In game, press **Alt+F8** to open the debug window. It lists any config problems
 ## The node types
 
 ```
+XENO_PACK        one per pack: its name and the config format it was written for
 XENO_BIOSPHERE   one per world: "this body has life"
 XENO_CLADE       a branch of that world's tree of life (parent → child)
 XENO_LIFEFORM    a species: a leaf on the tree that spawns and moves
@@ -176,7 +187,7 @@ A wild creature with a `ROAR` block now rears up and bellows at anything inside 
 
 `SOUNDS` also takes `pitch` (1 = normal; 0.45 makes the Sky Leviathan's song deep and slow).
 
-#### Colossi: STOMP, GRAB and HITBOX (added Nov 2026)
+#### Colossi: STOMP, GRAB and HITBOX
 For giants that walk among vessels rather than past them. The Cimexus Colossus (CimexusSystem) uses all three.
 
 ```
@@ -222,7 +233,7 @@ A creature with GRAB tries the claws first when provoked (by AGGRO, or by being 
 
 **Spore flyers.** A Flyer with `SPORES` and `AGGRO` (ATTACK is not needed) takes off when provoked and circles its target at about 45% of the spore `range`, above it, spitting. New SPORES keys: `airWindup` (s of `throwAnim` played on the wing before the pod leaves at `releaseAt`; 0 = instant) and `muzzle` (transform the pod leaves from). Set `ignoreLanded = false` so it also targets landed vessels.
 
-#### BDArmory lock-on (added Nov 2026)
+#### BDArmory lock-on
 
 With BDArmory (and 000_Harmony) installed, creatures can be targeted like vessels: guard mode, AI pilots, radar, IRST, heat seekers, laser-guided munitions and turret lead all work. BDArmory itself is not modified. Each hostile creature near an armed craft gets an invisible, collider-less one-part stand-in vessel (`xenoBDATarget`, team **Xenofauna**). The stand-in is pinned to the creature's body centre every physics step, with the creature's velocity. Harmony postfixes report the creature's radar cross-section, heat and landed/flying state to BDArmory's sensors. Shots and blasts still land on the creature's own hitboxes, and a missile that fuses on the stand-in explodes on the creature. Stand-ins are removed from saves, swept on scene start, and removed when the creature dies or leaves range.
 
@@ -378,7 +389,7 @@ Set `landmark = true` for a single enormous set of remains, such as Kerbin's Fal
 
 ### XENO_LAIR
 A model placed on the surface at a fixed spot, plus a unique resident that lives there.
-Example: the Cyclops' cave in `Lifeforms/Stock/Kerbin.cfg`.
+Example: the Cyclops' cave in `XenobiologyKerbin/Lifeforms/Kerbin.cfg`.
 
 | key | default | meaning |
 |---|---|---|
@@ -512,7 +523,7 @@ XENO_FEATURE
     duration = 9
     intervalMin = 40
     intervalMax = 110
-    sound = Xenobiology/Sounds/laythe_geyser
+    sound = XenobiologyKerbol/Sounds/laythe_geyser
     attracts = laythe_geyserkite
     attractChance = 0.7           // per field
     attractLeash = 260            // residents turn back when further than this
@@ -541,6 +552,55 @@ XENO_FEATURE
 While the evidence is partial, the target tree shows an "Anomalous origin?" node. Once the threshold is met, the event is announced. A dashed purple link then joins the two trees, and you can click it to jump between worlds.
 
 ---
+
+## Packs and the config format
+
+Declare your folder as a pack with one `XENO_PACK` node. Xenobiology lists installed packs in `KSP.log`, and warns players when a pack was written for a newer Core than they have.
+
+```
+XENO_PACK
+{
+    name = MyPlanetPackLife        // unique; usually your GameData folder name
+    displayName = My Planet Pack Life
+    author = you
+    version = 1.0                  // optional, shown in the log
+    format = 1                     // the config format this guide describes
+}
+```
+
+**Format 1** is the format described in this guide. It only goes up when a change would break existing packs or code listening to `XenoEvents`; new optional keys don't change it. `xeno_tool.py validate` checks `format` too.
+
+## Plugin API (C#)
+
+Other plugins can react to what happens in Xenobiology through `Xenobiology.XenoEvents`. These events are part of the stable API for format 1. A listener that throws is logged and skipped, and the other listeners still run.
+
+| Event | Arguments | When |
+|---|---|---|
+| `OnCreatureSpawned` | `CreatureController` | a creature is created: wild, lair resident, townsfolk or Xenozoo |
+| `OnCreatureKilled` | `CreatureController`, `Vessel` killer (may be null) | its health reaches zero; the corpse stays for a while |
+| `OnCreatureRemoved` | `CreatureController`, `XenoRemoval` | it leaves the world: `Despawned`, `Killed`, `Captured`, `Eaten` or `Transformed` |
+| `OnObserved` | `LifeformDef`, observer, biome, first sighting in the save | every observation |
+| `OnAchievement` | `XenoAchievementEvent` | discoveries, captures, analyses, fossils, clade and panspermia reveals, lair surveys |
+| `OnKnowledgeChanged` | none | anything in the save's knowledge changed; re-read `XenoScenario.Instance` |
+| `OnExtinction` | species name | a species went extinct in this save |
+
+```csharp
+using Xenobiology;
+
+[KSPAddon(KSPAddon.Startup.Flight, false)]
+public class MyListener : MonoBehaviour
+{
+    void Start()     { XenoEvents.OnCreatureRemoved += Removed; }
+    void OnDestroy() { XenoEvents.OnCreatureRemoved -= Removed; }
+
+    void Removed(CreatureController c, XenoRemoval why)
+    {
+        if (why == XenoRemoval.Eaten) Debug.Log(c.def.displayName + " was eaten on " + c.body.name);
+    }
+}
+```
+
+Reference `Xenobiology.dll` and add `:NEEDS[Xenobiology]` to any configs that depend on it. The definitions are in `XenoDatabase` (`Lifeforms`, `Clades`, `Biospheres`, `Fossils`, `Packs`) once `XenoDatabase.Loaded` is true.
 
 ## Hostile life: combat, hives and extinction (added in v0.2)
 
@@ -662,8 +722,8 @@ Xenobiology reads MicrobiologyExpansion's `MICROBE` nodes directly and asks its 
 - **Microbes become leaves** on the trees of life (shown with a µ tag, or "microfossil"). Click one for its codex icon, category, hazard, biomes, lab state, and what it eats and is eaten by.
 - **Evidence:** a discovered microbe adds 1 to its clade and every clade above it. Lab-processing it in a Mobile Processing Lab adds 1 more.
 - **Placement**, in this order: an explicit `microbes =` list on a clade, then the deepest clade of the microbe's home world whose `microbeCategories` match, then the biosphere's `microbeClade`. `Debris` and `Unknown` entries are never placed unless listed explicitly.
-- `Lifeforms/Stock/MicrobiologyExpansion.cfg` places all 64 living stock microbes. It adds microbial kingdoms to Kerbin, Duna (surviving relicts of the extinct biosphere), Eve and Laythe, plus a microbes-only Joolian Aerobiosphere. Everything in it is behind `:NEEDS[MicrobiologyExpansion]`.
-- `Lifeforms/Stock/Moons.cfg` gives the microbe-only worlds (Mun, Minmus, Dres, Eeloo, Tylo) small trees of their own, plus two crossings: the Munar Splash (Kerbin microbes thrown onto the Mun) and the Chlorine Rain (Tylo cells falling into Jool, where the Joolmoeba eats them). Microbes on any other world without an XENO_BIOSPHERE are not shown; give it a biosphere with a `microbeClade` and they appear.
+- `MicrobiologyExpansion.cfg` in `XenobiologyKerbin/Lifeforms` and `XenobiologyKerbol/Lifeforms` places all 64 living stock microbes. It adds microbial kingdoms to Kerbin, Duna (surviving relicts of the extinct biosphere), Eve and Laythe, plus a microbes-only Joolian Aerobiosphere. Everything in it is behind `:NEEDS[MicrobiologyExpansion]`.
+- `XenobiologyKerbol/Lifeforms/Moons.cfg` gives the microbe-only worlds (Mun, Minmus, Dres, Eeloo, Tylo) small trees of their own, plus two crossings: the Munar Splash (Kerbin microbes thrown onto the Mun) and the Chlorine Rain (Tylo cells falling into Jool, where the Joolmoeba eats them). Microbes on any other world without an XENO_BIOSPHERE are not shown; give it a biosphere with a `microbeClade` and they appear.
 - `xeno_tool.py validate` reads MICROBE nodes and honours `:NEEDS[]` and simple `@` patches. `--mods A,B` simulates a mod list.
 
 ## Gameplay loop (what players do)
@@ -686,7 +746,7 @@ The three parts live in `Parts/`. Their modules can be added to any part, so oth
 | `ModuleXenoContainment` | `capacity` 4 (volume = 0.08 × size³), `maxSpecimenSize` 3.5, `ecPerSpecimen` 0.03, `survivalTime` 60, `liveMultiplier` 3, `deadMultiplier` 1.2, `experimentID` xenoSpecimen | Saves its specimens as `ScienceData` nodes, so stock vessel recovery pays out. A specimen dies after `survivalTime` seconds without power. **Release Specimens** lets living ones go. |
 
 ## Example content
-`Lifeforms/Stock/` contains a complete worked example. **Duna** (extinct, fossils only) seeded **Kerbin**, Kerbin's ocean life later seeded **Laythe**, and **Eve** is an independent second genesis. Copy it as a template.
+`XenobiologyKerbin/Lifeforms` and `XenobiologyKerbol/Lifeforms` are complete worked examples. **Duna** (extinct, fossils only) seeded **Kerbin**, Kerbin's ocean life later seeded **Laythe**, and **Eve** is an independent second genesis. `XenobiologyKerbol/Lifeforms/Panspermia.cfg` shows how to link trees in two packs only when both are installed.
 
 ---
 
@@ -775,7 +835,7 @@ Rules the plugin relies on:
 
 On Blender 4.4+ the add-on needs a one-line fix for the new layered-action API (`action.fcurves` was removed). `export_mu/animation.py` must collect fcurves from `action.layers[].strips[].channelbags[]`.
 
-## Towns, townsfolk and story contracts (added Oct 2026)
+## Towns, townsfolk and story contracts
 
 ### Townsfolk
 - **Who counts:** any lifeform that speaks a `XENO_LANGUAGE` and lives in a lair, whether as its `resident` or in one of its `FLOCK`s.
@@ -799,7 +859,7 @@ On Blender 4.4+ the add-on needs a one-line fix for the new layered-action API (
   - They work with BurstPQS.
   - Quads that were built before the mask existed are re-scattered automatically.
 
-### Trade routes, gathering and workshops (added round 12)
+### Trade routes, gathering and workshops
 Each town's `XENO_MARKET` should **sell** what the town makes cheaply and **buy** what other towns make dearly; the
 difference is the player's profit for carrying it. The trade window shows, under each good for sale, what it fetches at
 markets the player has already traded at ("Fetches 9 at Highvale, 10 at Ruunsul").
@@ -874,7 +934,7 @@ XENO_STORY
 - Typos (unknown lairs, languages, stages, studies, dialogues, parts or prerequisites) are logged as warnings at load.
 - Completion is stored in the save, so a story is never offered twice.
 
-## Dragons and hoards (added round 24)
+## Dragons and hoards
 
 ### DRAGON {} on a lifeform
 

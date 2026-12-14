@@ -66,7 +66,7 @@ namespace Xenobiology
             {
                 var c = Creatures[i];
                 if (c == null) { Creatures.RemoveAt(i); continue; }
-                if (c.Ridden || c.lair != null || c.homeLair != null || c.caravan != null || c.zooPen != null) continue;   // zoo residents belong to the Xenozoo   // lair residents, townsfolk and caravans are managed by their owners
+                if (c.Ridden || c.lair != null || c.homeLair != null || c.caravan != null || c.zooPen != null) continue;   // lair residents, townsfolk and caravans are managed by their owners; zoo residents belong to the Xenozoo
                 if ((c.WorldPos - obs).magnitude > c.def.DespawnDistance) { Destroy(c.gameObject); Creatures.RemoveAt(i); }
             }
             foreach (var key in Sites.Keys.ToList())
@@ -295,6 +295,7 @@ namespace Xenobiology
             c.variant = pickedVariant ?? "";
             c.Init(def, body, lat, lon, rng.Next());
             Creatures.Add(c);
+            XenoEvents.Spawned(c);
             XenoLog.Dbg("Spawned " + def.name + " at " + lat.ToString("F4") + "," + lon.ToString("F4"));
             if (def.colony != null && def.colony.def != null)
             {

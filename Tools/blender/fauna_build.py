@@ -15,7 +15,7 @@ S = SP["size"]
 FE = SP["feats"]
 random.seed(sum(ord(c) * (i + 1) for i, c in enumerate(NAME)))
 new_scene("Fauna_" + NAME)
-OUT_DIR = os.path.join(XENO_DIR, "Models", SP["world"], NAME[0].upper() + NAME[1:])
+OUT_DIR = os.path.join(models_dir(SP["world"]), NAME[0].upper() + NAME[1:])
 result = {"species": NAME}
 
 def V(*a): return Vector(a)

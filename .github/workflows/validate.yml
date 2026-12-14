@@ -29,12 +29,18 @@ jobs:
       - name: Shipped tool matches the repo copy
         run: diff Tools/xeno_tool.py GameData/Xenobiology/Tools/xeno_tool.py
 
-      - name: Validate core lifeforms, clades, fossils and biospheres
-        run: python Tools/xeno_tool.py validate GameData
-
-      - name: Validate core with the example pack installed
+      - name: Validate each pack on its own and together
         run: |
-          mkdir -p "$RUNNER_TEMP/gd"
-          cp -r GameData/Xenobiology "$RUNNER_TEMP/gd/"
-          cp -r Extras/ExamplePack/GameData/* "$RUNNER_TEMP/gd/"
-          python Tools/xeno_tool.py validate "$RUNNER_TEMP/gd"
+          set -e
+          for combo in "Xenobiology" "Xenobiology XenobiologyKerbin" "Xenobiology XenobiologyKerbol" "Xenobiology XenobiologyKerbin XenobiologyKerbol"; do
+            gd="$RUNNER_TEMP/gd_${combo// /_}"; mkdir -p "$gd"
+            for d in $combo; do cp -r "GameData/$d" "$gd/"; done
+            echo "== $combo"; python Tools/xeno_tool.py validate "$gd"
+          done
+
+      - name: Validate with the example pack installed
+        run: |
+          mkdir -p "$RUNNER_TEMP/gd_example"
+          cp -r GameData/* "$RUNNER_TEMP/gd_example/"
+          cp -r Extras/ExamplePack/GameData/* "$RUNNER_TEMP/gd_example/"
+          python Tools/xeno_tool.py validate "$RUNNER_TEMP/gd_example"

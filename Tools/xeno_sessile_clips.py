@@ -24,7 +24,7 @@ AX = XC.axis_angle
 X = np.array([1.0, 0, 0]); Z = np.array([0, 0, 1.0])
 FILES = {"frostcushion": os.path.join("AveinaSystem", "Models", "Frostcushion", "frostcushion.mu"),
          "carpetsponge": os.path.join("AveinaSystem", "Models", "Carpetsponge", "carpetsponge.mu"),
-         "puffburst": os.path.join("Xenobiology", "Models", "Laythe", "Puffburst", "puffburst.mu")}
+         "puffburst": os.path.join("XenobiologyKerbol", "Models", "Laythe", "Puffburst", "puffburst.mu")}
 
 
 def ease(x):

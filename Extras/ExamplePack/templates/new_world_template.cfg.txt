@@ -8,6 +8,15 @@
 //  Walkthrough: the wiki page "Adding Life to Your World".
 // =====================================================================
 
+// Declares your folder as a Xenobiology pack (one per pack, not per world).
+XENO_PACK
+{
+    name = MyPlanetPackLife            // usually your GameData folder name
+    displayName = My Planet Pack Life
+    author = you
+    format = 1                         // the config format in the Modder's Guide you followed
+}
+
 XENO_BIOSPHERE
 {
     name = myworld_biosphere

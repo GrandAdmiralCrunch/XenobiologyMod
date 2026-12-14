@@ -27,7 +27,7 @@ No models or textures are needed: every creature uses a `PROCEDURAL` body.
 
 ## Try it
 
-1. Copy `GameData/XenoExamplePack` into your KSP `GameData` folder. Xenobiology 0.2 or later and ModuleManager must be installed.
+1. Copy `GameData/XenoExamplePack` into your KSP `GameData` folder. Xenobiology (Core), Xenobiology Kerbin and ModuleManager must be installed.
 2. Check it: `python GameData/Xenobiology/Tools/xeno_tool.py validate GameData` (needs Python 3 and `pip install pillow`).
 3. In game, go on EVA, press **Alt+F8**, and spawn the Pebble Tumbler.
 

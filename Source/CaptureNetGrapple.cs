@@ -186,6 +186,7 @@ namespace Xenobiology
             box.Store(c, vessel.vesselName);
             if (XenoScenario.Instance != null) XenoScenario.Instance.RecordCapture(c.def, vessel.vesselName);
             var sp = XenoSpawner.Instance; if (sp != null) sp.Creatures.Remove(c);
+            c.removal = XenoRemoval.Captured;
             Destroy(c.gameObject);
             ScreenMessages.PostScreenMessage("<color=#7CFC9A>The grapple lifts the " + c.def.displayName + " into the " + box.part.partInfo.title + ".</color>", 4f, ScreenMessageStyle.UPPER_CENTER);
         }

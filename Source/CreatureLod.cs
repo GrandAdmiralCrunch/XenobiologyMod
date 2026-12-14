@@ -170,7 +170,7 @@ namespace Xenobiology
             {
                 probeTimer = Lod <= 1 ? 0.2f : 0.5f;
                 fresh = true;
-                double terr = Geo.GroundAltitude(body, nl, no, groundAlt, out nrm, HeadroomM);
+                double terr = Geo.GroundAltitude(body, nl, no, groundAlt, out nrm, HeadroomM, !IsVillager);
                 if (nrm == Vector3.zero) terr = XenoForest.Floor(body, nl, no, Geo.Terrain(body, nl, no));   // no collider loaded here
                 return terr;
             }

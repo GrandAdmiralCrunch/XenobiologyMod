@@ -8,7 +8,7 @@ import numpy as np
 TOOLS = os.path.join(r"C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program\GameData\Xenobiology\Tools\blender")
 exec(open(os.path.join(TOOLS, "xeno_blend.py"), encoding="utf-8").read(), globals())
 DEV = os.path.join(os.path.dirname(PREVIEW_DIR), "reef")
-TEX = os.path.join(XENO_DIR, "Models", "Kerbin", "CoralReef")
+TEX = os.path.join(models_dir("Kerbin"), "CoralReef")
 ONLY = globals().get("ONLY")
 scn = new_scene("ReefPortraits")
 d = np.load(os.path.join(DEV, "specimens.npz")); info = json.load(open(os.path.join(DEV, "specimens.json")))

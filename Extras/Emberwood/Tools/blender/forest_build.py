@@ -1,7 +1,7 @@
 # Xenobiology — the Emberwood kit: autumn trees (6 species x 3 variants, LOD0 + LOD1 + impostor card), undergrowth,
 # the elder tree, the footbridge and the spring's cascade rocks. Exported as
-#   Models/Kerbin/Emberwood/forest_kit.mu   (meshes only; the plugin combines them into chunk meshes)
-#   Models/Kerbin/Emberwood/forest_bridge.mu, forest_spring.mu  (placed set pieces with colliders)
+#   XenobiologyKerbin/Models/Emberwood/forest_kit.mu   (meshes only; the plugin combines them into chunk meshes)
+#   XenobiologyKerbin/Models/Emberwood/forest_bridge.mu, forest_spring.mu  (placed set pieces with colliders)
 # Kit child names (the plugin looks these up):
 #   t_<species>_<v>_0 / _1   tree LOD0 / LOD1 (submeshes: bark, leaves[, glow])
 #   t_<species>_imp          far card (3 crossed quads)
@@ -15,7 +15,7 @@ TOOLS = os.path.join(r"C:\Program Files (x86)\Steam\steamapps\common\Kerbal Spac
 exec(open(os.path.join(TOOLS, "xeno_blend.py"), encoding="utf-8").read(), globals())
 DEV = os.path.join(os.path.dirname(PREVIEW_DIR), "forest")
 TEX = os.path.join(DEV, "tex")
-OUT = os.path.join(XENO_DIR, "Models", "Kerbin", "Emberwood")
+OUT = os.path.join(models_dir("Kerbin"), "Emberwood")
 STEP = globals().get("STEP", "all")
 STATUS = os.path.join(DEV, "build_status.json")
 os.makedirs(OUT, exist_ok=True)

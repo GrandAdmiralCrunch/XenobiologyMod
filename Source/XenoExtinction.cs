@@ -57,6 +57,7 @@ namespace Xenobiology
                 any = true;
                 XenoLog.Info("Extinct: " + s);
                 if (OnExtinction != null) OnExtinction(s);
+                XenoEvents.Extinct(s);
             }
             if (!any) return;
             int captives = 0;

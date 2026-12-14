@@ -343,7 +343,7 @@ if __name__ == "__xeno__":
     if STEP == "model":
         preview_mat(obj); result.update(views(False))
     else:
-        out_dir = os.path.join(XENO_DIR, "Models", "Fossils", "Kerbin")
+        out_dir = fossils_dir("Kerbin")
         uv_unwrap(obj, margin=0.002)
         bake(obj, out_dir)
         parts = split_chunks(obj)

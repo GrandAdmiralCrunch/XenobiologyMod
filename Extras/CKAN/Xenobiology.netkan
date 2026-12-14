@@ -1,0 +1,14 @@
+identifier: Xenobiology
+$kref: '#/ckan/spacedock/4765'
+$vref: '#/ckan/ksp-avc'
+tags:
+  - parts
+  - plugin
+  - science
+  - sound
+depends:
+  - name: ModuleManager
+recommends:
+  - name: XenobiologyKerbin
+  - name: XenobiologyKerbol
+x_via: Automated SpaceDock CKAN submission

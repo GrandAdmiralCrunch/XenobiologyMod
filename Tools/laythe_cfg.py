@@ -60,7 +60,7 @@ sp("laythe_leviathan", "leviathan", "fish", ("Fish", "0.35,0.45,0.55,1", "0.75,0
     }
     SOUNDS
     {
-        idle = Xenobiology/Sounds/leviathan_song
+        idle = XenobiologyKerbol/Sounds/leviathan_song
         idleInterval = 40
         volume = 1.0
         range = 1500
@@ -218,8 +218,8 @@ sp("laythe_kraken", "kraken", "ceph", ("Floater", "0.2,0.12,0.18,1", "0.4,0.8,0.
     }
     SOUNDS
     {
-        alert = Xenobiology/Sounds/kraken_rumble
-        attack = Xenobiology/Sounds/kraken_rumble
+        alert = XenobiologyKerbol/Sounds/kraken_rumble
+        attack = XenobiologyKerbol/Sounds/kraken_rumble
         volume = 1.0
         range = 900
     }
@@ -529,8 +529,8 @@ def main():
         out.append("    body = Laythe")
         for k in ("clade", "displayName", "scientificName", "lifeStageOf", "lifeStage"):
             if k in f: out.append("    %s = %s" % (k, f[k]))
-        out.append("    silhouette = Xenobiology/Textures/Silhouettes/" + name)
-        out.append("    portrait = Xenobiology/Textures/Portraits/" + name)
+        out.append("    silhouette = XenobiologyKerbol/Textures/Silhouettes/" + name)
+        out.append("    portrait = XenobiologyKerbol/Textures/Portraits/" + name)
         for k, v in f.items():
             if k in ("clade", "displayName", "scientificName", "lifeStageOf", "lifeStage", "description", "diet"): continue
             out.append("    %s = %s" % (k, fmt(v)))
@@ -539,7 +539,7 @@ def main():
         if blocks: out.append(blocks.rstrip("\n"))
         a = dict(ANIMS[arch]); a.update(OVERRIDE.get(variant, {})); r = dict(res.get(variant, {})); r.update(OVERRIDE.get(variant, {}))
         out.append("    MODEL\n    {")
-        out.append("        path = Xenobiology/Models/Laythe/%s/%s" % (folder, variant))
+        out.append("        path = XenobiologyKerbol/Models/Laythe/%s/%s" % (folder, variant))
         for k in ("idleAnim", "moveAnim", "fleeAnim", "alertAnim", "attackAnim", "leapAnim"):
             v = r.get(k, a.get(k))
             if v: out.append("        %s = %s" % (k, v))

@@ -79,7 +79,7 @@ def main():
     ap.add_argument("--gamedata", required=True); ap.add_argument("--out", default=None)
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
-    f = glob.glob(os.path.join(a.gamedata, "Xenobiology", "Models", "Kerbin", "Seatortoise", "seatortoise.mu"))[0]
+    f = glob.glob(os.path.join(a.gamedata, "XenobiologyKerbin", "Models", "Seatortoise", "seatortoise.mu"))[0]
     rig = XC.Rig(f)
     for name, fn, L in tortoise_clips(rig):
         rig.add_clip(name, fn, L, samples_per_sec=15)

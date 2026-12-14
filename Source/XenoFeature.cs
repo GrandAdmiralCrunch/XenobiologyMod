@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Xenobiology
 {
+    /// <summary>The kind of XENO_FEATURE: a geyser or a fumarole.</summary>
     public enum FeatureKind { Geyser, Fumarole }
 
     /// <summary>
