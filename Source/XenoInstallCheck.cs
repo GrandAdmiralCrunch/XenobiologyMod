@@ -53,10 +53,23 @@ namespace Xenobiology
                 image(f.silhouette); image(f.portrait);
             }
             foreach (var d in XenoDatabase.Lairs.Values) model(d.model);
+            Action<string> sound = path =>
+            {
+                if (string.IsNullOrEmpty(path) || !seen.Add("snd:" + path)) return;
+                checkedCount++;
+                if (!XenoSounds.Exists(path)) Missing.Add(path + ".wav");
+            };
+            foreach (var l in XenoDatabase.Lifeforms.Values)
+            {
+                var s = l.sounds;
+                if (s == null) continue;
+                foreach (var path in new[] { s.idle, s.alert, s.attack, s.flee, s.flyby, s.dig, s.roar, s.throwSound, s.impact, s.footstep }) sound(path);
+            }
+            foreach (var f in XenoDatabase.Features.Values) sound(f.sound);
 
             if (Missing.Count == 0)
             {
-                XenoLog.Info("Install check: all " + checkedCount + " models and field guide images found");
+                XenoLog.Info("Install check: all " + checkedCount + " models, field guide images and sounds found");
                 return;
             }
 

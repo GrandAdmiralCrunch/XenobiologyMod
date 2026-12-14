@@ -119,7 +119,7 @@ namespace Xenobiology
         {
             if (impacted) return;
             impacted = true;
-            if (src != null) { AudioClip c = GameDatabase.Instance.GetAudioClip(sounds.impact); if (c != null) { src.volume = Mathf.Clamp01(sounds.volume * GameSettings.SHIP_VOLUME); src.PlayOneShot(c); } }
+            if (src != null) { AudioClip c = XenoSounds.Pick(sounds.impact); if (c != null) { src.volume = Mathf.Clamp01(sounds.volume * GameSettings.SHIP_VOLUME); src.PlayOneShot(c); } }
             // everything nearby scatters
             var sp = XenoSpawner.Instance;
             if (sp != null)

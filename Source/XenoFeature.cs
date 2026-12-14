@@ -246,7 +246,7 @@ namespace Xenobiology
             if (steam != null) { var em = steam.emission; em.rateOverTime = on ? baseRate * 4f : baseRate; }
             if (on && audioSrc != null && visible)
             {
-                AudioClip c = GameDatabase.Instance.GetAudioClip(def.sound);
+                AudioClip c = XenoSounds.Pick(def.sound);
                 if (c != null) { audioSrc.volume = Mathf.Clamp01(def.volume * GameSettings.AMBIENCE_VOLUME); audioSrc.PlayOneShot(c); }
             }
         }

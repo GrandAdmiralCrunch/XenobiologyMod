@@ -413,6 +413,24 @@ def validate(gamedata):
         if maxscore < thr:
             p(f"panspermia {name}: can never be revealed (max evidence {maxscore} < revealThreshold {thr})")
 
+    # sounds: the base file or at least one numbered take (name_1 .. name_9) must exist
+    def sound_ok(path):
+        base = os.path.join(gamedata, *path.split("/"))
+        for stem in [base] + [f"{base}_{i}" for i in range(1, 10)]:
+            if any(os.path.exists(stem + ext) for ext in (".wav", ".ogg", ".mp3")):
+                return True
+        return False
+    sound_keys = ("idle", "alert", "attack", "flee", "flyby", "dig", "roar", "throw", "impact", "footstep")
+    for name, n in species.items():
+        s = n.child("SOUNDS")
+        for k, v in (s.values if s else []):
+            if k in sound_keys and v and not sound_ok(v):
+                p(f"lifeform {name}: SOUNDS {k} '{v}' not found (.wav/.ogg, or {v.split('/')[-1]}_1 ...)")
+    for n in nodes.get("XENO_FEATURE", []):
+        v = n.get("sound")
+        if v and not sound_ok(v):
+            p(f"feature {n.get('name')}: sound '{v}' not found")
+
     print(f"{len(bios)} biospheres, {len(clades)} clades, {len(species)} lifeforms, {len(fossils)} fossils, {len(pans)} panspermia events, {len(placed)}/{len(micro_names)} microbes placed")
     for x in problems:
         print("  PROBLEM:", x)

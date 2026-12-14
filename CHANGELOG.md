@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **More natural creature sounds.** Calls can ship several takes (`call_1`, `call_2` …) and never repeat one twice in a row. Pitch and loudness vary a little each time; distant calls are muffled and arrive late; thin air is quieter, vacuum silent, and water muffles calls heard across the surface.
+- **Install check and validator cover sounds.** Missing sound files are now reported alongside models and images.
 - **For modders: public events.** `XenoEvents` now also has `OnCreatureSpawned`, `OnCreatureKilled`, `OnCreatureRemoved` (with the reason: despawned, killed, captured, eaten or transformed), `OnObserved`, `OnKnowledgeChanged` and `OnExtinction`. See "Plugin API" in the Modder's Guide.
 - **For modders: `XENO_PACK`.** Packs declare their name and the config format they were written for (format 1). KSP.log lists installed packs, and Xenobiology warns players when a pack needs a newer version.
 - **For modders:** `xeno_tool.py validate` now also catches circular panspermia ancestry, life stages or metamorphoses that loop, HUNT prey and METAMORPHOSIS targets that are missing or on another world, lair residents and flocks that are missing or on another world, and lifeform ids in `diet` followed by other words. A clade parent cycle no longer crashes the validator.

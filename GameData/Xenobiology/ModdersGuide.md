@@ -187,6 +187,8 @@ A wild creature with a `ROAR` block now rears up and bellows at anything inside 
 
 `SOUNDS` also takes `pitch` (1 = normal; 0.45 makes the Sky Leviathan's song deep and slow).
 
+**Sound variants.** Ship several takes of a call as `call_1.wav`, `call_2.wav` … (up to `_9`) next to, or instead of, `call.wav`, and keep `idle = MyMod/Sounds/call`. Each time the call plays, one take is picked at random, never the same one twice in a row. The plugin also varies pitch and loudness slightly, muffles distant calls, delays them by distance (sound travels about 340 m/s), makes them quieter in thin air and silent in vacuum, and muffles anything heard across the water surface. Record or source real sounds where you can: three natural takes sound far better than one perfect synthetic one.
+
 #### Colossi: STOMP, GRAB and HITBOX
 For giants that walk among vessels rather than past them. The Cimexus Colossus (CimexusSystem) uses all three.
 
