@@ -1,0 +1,23 @@
+identifier: XenobiologyKerbin
+name: Xenobiology Kerbin
+abstract: Kerbin's life for Xenobiology - 63 species, 12 fossils, three lairs and Kerbin's tree of life.
+author: GrandAdmiralCrunch
+license: MIT
+$kref: '#/ckan/github/GrandAdmiralCrunch/XenobiologyMod/asset_match/^XenobiologyKerbin-'
+x_netkan_version_edit: ^v?(?<version>.+)$
+$vref: '#/ckan/ksp-avc'
+resources:
+  homepage: https://github.com/GrandAdmiralCrunch/XenobiologyMod
+  spacedock: https://spacedock.info/mod/4765
+tags:
+  - config
+  - science
+  - sound
+depends:
+  - name: Xenobiology
+  - name: ModuleManager
+suggests:
+  - name: XenobiologyKerbol
+install:
+  - find: XenobiologyKerbin
+    install_to: GameData
