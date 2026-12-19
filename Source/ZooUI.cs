@@ -20,7 +20,8 @@ namespace Xenobiology
         string moving;                 // resident id being moved
         string sandboxFilter = "";
         string sandboxEnclosure;
-        bool sandboxUndiscovered = true, liveFeeding = true;
+        bool sandboxUndiscovered = true;      // "live feeding" is ZooFeeding.Live, saved with the zoo
+        static float uiScaleApplied;
         GUIStyle small, header, wrap, title, bar;
 
         public static void Show() { visible = true; }
@@ -38,25 +39,27 @@ namespace Xenobiology
         void InitStyles()
         {
             if (small != null) return;
-            small = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true, richText = true };
-            wrap = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, richText = true };
-            header = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, richText = true };
-            title = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold, richText = true };
+            small = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(11), wordWrap = true, richText = true };
+            wrap = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(12), wordWrap = true, richText = true };
+            header = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(13), fontStyle = FontStyle.Bold, richText = true };
+            title = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(16), fontStyle = FontStyle.Bold, richText = true };
             bar = new GUIStyle(GUI.skin.box);
         }
 
         void OnGUI()
         {
+            if (UiScale.Sync(ref uiScaleApplied, ref win)) small = null;      // the game's UI scale changed: rebuild the styles
             if (!visible || ZooScenario.Instance == null) return;
-            GUI.skin = HighLogic.Skin;
+            GUI.skin = UiScale.Skin;
             InitStyles();
-            win = GUILayout.Window(WinId, win, Draw, ZooDefs.Facility.title);
+            // the window is as tall as its content needs, up to 3/4 of the screen (UiScale.Fit*)
+            win = GUILayout.Window(WinId, UiScale.FitWindow(win), Draw, ZooDefs.Facility.title);
         }
 
         void Draw(int id)
         {
             var scen = ZooScenario.Instance; var f = ZooDefs.Facility;
-            if (GUI.Button(new Rect(win.width - 24, 4, 20, 18), "x")) visible = false;
+            if (GUI.Button(new Rect(win.width - UiScale.Px(24), UiScale.Px(4), UiScale.Px(20), UiScale.Px(18)), "x")) visible = false;
             if (!XenoDatabase.Loaded) { GUILayout.Label("The species database is not loaded."); GUI.DragWindow(); return; }
 
             // ---- header: level, upgrade, economy
@@ -90,7 +93,7 @@ namespace Xenobiology
             var next = f.Level(scen.Level + 1);
             if (next != null && !ZooScenario.Sandbox)
             {
-                GUILayout.BeginVertical(GUILayout.Width(220));
+                GUILayout.BeginVertical(GUILayout.Width(UiScale.Px(220)));
                 GUILayout.Label("Next: <b>" + next.name + "</b>" + (string.IsNullOrEmpty(next.description) ? "" : "\n" + next.description), small);
                 GUI.enabled = can;
                 if (GUILayout.Button("Upgrade (" + cost + ")")) scen.Upgrade();
@@ -109,7 +112,8 @@ namespace Xenobiology
             }
             GUILayout.EndHorizontal();
 
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(win.height - 170));
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(UiScale.FitHeight(win.height - UiScale.Px(170))));
+            UiScale.FitBegin();
             switch (tab)
             {
                 case Tab.Enclosures: DrawEnclosures(scen, f); break;
@@ -117,6 +121,7 @@ namespace Xenobiology
                 case Tab.Keepers: DrawKeepers(scen); break;
                 case Tab.Sandbox: DrawSandbox(scen, f); break;
             }
+            UiScale.FitEnd();
             GUILayout.EndScrollView();
             GUI.DragWindow();
         }
@@ -131,7 +136,7 @@ namespace Xenobiology
             {
                 GUILayout.BeginHorizontal(GUI.skin.box);
                 GUILayout.Label("Moving the <b>" + (moveR.Def != null ? moveR.Def.displayName : moveR.species) + "</b>: choose an enclosure below.", wrap);
-                if (GUILayout.Button("Cancel", GUILayout.Width(70))) moving = null;
+                if (GUILayout.Button("Cancel", GUILayout.Width(UiScale.Px(70)))) moving = null;
                 GUILayout.EndHorizontal();
             }
 
@@ -140,7 +145,7 @@ namespace Xenobiology
             {
                 GUILayout.Label("Quarantine (" + q.Count + "/" + f.quarantineSlots + ")", header);
                 foreach (var r in q) ResidentRow(scen, null, r, false);
-                GUILayout.Space(6);
+                GUILayout.Space(UiScale.Px(6));
             }
 
             foreach (var group in f.enclosures.GroupBy(e => e.kind).OrderBy(g => (int)g.Key))
@@ -152,28 +157,29 @@ namespace Xenobiology
                     var res = scen.In(e.id).ToList();
                     GUILayout.BeginVertical(GUI.skin.box);
                     GUILayout.BeginHorizontal();
-                    GUILayout.Label("<b>" + e.displayName + "</b>  <size=10>(" + ZooDefs.KindName(e.kind) + ", up to " + e.maxSize.ToString("F1") + " m, holds " + e.capacity + ")</size>", wrap);
+                    GUILayout.Label("<b>" + e.displayName + UiScale.Rich("</b>  <size=10>(") + ZooDefs.KindName(e.kind) + ", up to " + e.maxSize.ToString("F1") + " m, holds " + e.capacity + ")</size>", wrap);
                     GUILayout.FlexibleSpace();
-                    if (!open) GUILayout.Label("<color=#A0A0A0>Opens at level " + Math.Max(e.level, e.kind == ZooKind.SeaPen ? f.tunnelLevel : 1) + "</color>", small, GUILayout.Width(150));
+                    if (!open) GUILayout.Label("<color=#A0A0A0>Opens at level " + Math.Max(e.level, e.kind == ZooKind.SeaPen ? f.tunnelLevel : 1) + "</color>", small, GUILayout.Width(UiScale.Px(150)));
                     else if (moveR != null)
                     {
                         string why = moveR.enclosure == e.id ? "Already here." : scen.WhyNotHere(moveR.Def, e);
                         GUI.enabled = why == null;
-                        if (GUILayout.Button(why == null ? "Move here" : "—", GUILayout.Width(90)))
+                        if (GUILayout.Button(why == null ? "Move here" : "—", GUILayout.Width(UiScale.Px(90))))
                         {
                             string w2; if (scen.Move(moveR, e, out w2)) moving = null;
                         }
                         GUI.enabled = true;
-                        if (why != null) GUILayout.Label("<size=10><color=#C0A080>" + why + "</color></size>", small, GUILayout.Width(160));
+                        if (why != null) GUILayout.Label(UiScale.Rich("<size=10><color=#C0A080>") + why + "</color></size>", small, GUILayout.Width(UiScale.Px(160)));
                     }
                     else if (res.Count > 0)
                     {
                         var d = res[0].Def;
                         if (d != null && ZooDefs.IsPredator(d))
                         {
+                            // only a feeding show is offered: with live feeding on and prey to take (the plain "Feed" button had no cost and no limit)
                             bool prey = scen.PreyAvailable(d, e.id).Any();
-                            if (GUILayout.Button(prey && liveFeeding ? "Feeding show" : "Feed", GUILayout.Width(100)) && ZooFacility.Instance != null)
-                                ScreenMessages.PostScreenMessage("<color=#C8E08A>" + ZooFacility.Instance.FeedingShow(e.id, liveFeeding) + "</color>", 6f, ScreenMessageStyle.UPPER_CENTER);
+                            if (prey && ZooFeeding.Live && GUILayout.Button("Feeding show", GUILayout.Width(UiScale.Px(100))) && ZooFacility.Instance != null)
+                                ScreenMessages.PostScreenMessage("<color=#C8E08A>" + ZooFacility.Instance.FeedingShow(e.id, ZooFeeding.Live) + "</color>", 6f, ScreenMessageStyle.UPPER_CENTER);
                         }
                     }
                     GUILayout.EndHorizontal();
@@ -182,9 +188,9 @@ namespace Xenobiology
                     GUILayout.EndVertical();
                 }
             }
-            GUILayout.Space(4);
+            GUILayout.Space(UiScale.Px(4));
             GUILayout.BeginHorizontal();
-            liveFeeding = GUILayout.Toggle(liveFeeding, " Live feeding (predators take one animal they eat from another enclosure that has at least two)");
+            ZooFeeding.Set(GUILayout.Toggle(ZooFeeding.Live, " Live feeding (predators take one animal they eat from another enclosure that has at least two)"));
             GUILayout.EndHorizontal();
         }
 
@@ -192,7 +198,7 @@ namespace Xenobiology
         {
             if (e.Pool) return "Takes calm swimmers: waterfowl, penguin-like divers and amphibians. Spiral ramps lead down into a wading pool.";
             if (e.Island) return "Takes calm ground animals. A ring of water keeps them on the island, with no fence in the way.";
-            if (e.Kopje) return "Takes calm ground animals that like to climb: a pile of rocks behind low stone walls.";
+            if (e.Kopje) return "Takes calm ground animals that like to climb: rocks behind low stone walls.";
             if (e.Petting) return "Takes small, gentle animals (up to " + e.maxSize.ToString("F1") + " m) for the children's farm.";
             switch (e.kind)
             {
@@ -215,23 +221,23 @@ namespace Xenobiology
             var d = r.Def;
             GUILayout.BeginHorizontal();
             Texture2D tex = d != null ? (d.portraitTex ?? d.silhouetteTex) : null;
-            if (tex != null) GUILayout.Box(tex, GUILayout.Width(40), GUILayout.Height(40)); else GUILayout.Box("?", GUILayout.Width(40), GUILayout.Height(40));
+            if (tex != null) GUILayout.Box(tex, GUILayout.Width(UiScale.Px(40)), GUILayout.Height(UiScale.Px(40))); else GUILayout.Box("?", GUILayout.Width(UiScale.Px(40)), GUILayout.Height(UiScale.Px(40)));
             GUILayout.BeginVertical();
-            string age = r.matureUT > 0 ? " <size=10>(juvenile)</size>" : "";
+            string age = r.matureUT > 0 ? UiScale.Rich(" <size=10>(juvenile)</size>") : "";
             bool lastOfKind = XenoScenario.IsExtinct(r.species);
             GUILayout.Label("<b>" + (d != null ? d.displayName : r.species) + "</b>" + age + (lastOfKind ? "  <color=#E0C090>extinct in the wild</color>" : ""), wrap);
-            GUILayout.Label("<size=10>" + (string.IsNullOrEmpty(r.origin) ? "" : r.origin) + (string.IsNullOrEmpty(r.caughtBy) ? "" : " · caught by " + r.caughtBy) + "</size>", small);
+            GUILayout.Label(UiScale.Rich("<size=10>") + (string.IsNullOrEmpty(r.origin) ? "" : r.origin) + (string.IsNullOrEmpty(r.caughtBy) ? "" : " · caught by " + r.caughtBy) + "</size>", small);
             GUILayout.EndVertical();
             GUILayout.FlexibleSpace();
             Color c = r.wellbeing > 66 ? new Color(0.5f, 0.9f, 0.5f) : r.wellbeing > 33 ? new Color(0.95f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.35f);
-            GUILayout.Label(string.Format("<color=#{0}>Wellbeing {1:F0}%</color>", ColorUtility.ToHtmlStringRGB(c), r.wellbeing), small, GUILayout.Width(100));
+            GUILayout.Label(string.Format("<color=#{0}>Wellbeing {1:F0}%</color>", ColorUtility.ToHtmlStringRGB(c), r.wellbeing), small, GUILayout.Width(UiScale.Px(100)));
             if (!moveMode)
             {
                 GUI.enabled = scen.CanStudy(r);
-                if (GUILayout.Button(scen.CanStudy(r) ? "Study" : "Studied", GUILayout.Width(66))) scen.Study(r);
+                if (GUILayout.Button(scen.CanStudy(r) ? "Study" : "Studied", GUILayout.Width(UiScale.Px(66)))) scen.Study(r);
                 GUI.enabled = true;
-                if (GUILayout.Button("Move", GUILayout.Width(52))) moving = r.id;
-                if (GUILayout.Button("Release", GUILayout.Width(62)))
+                if (GUILayout.Button("Move", GUILayout.Width(UiScale.Px(52)))) moving = r.id;
+                if (GUILayout.Button("Release", GUILayout.Width(UiScale.Px(62))))
                 {
                     scen.Remove(r, "released");
                     ScreenMessages.PostScreenMessage("The " + (d != null ? d.displayName : r.species) + " is released" + (d != null && d.celestialBody == FlightGlobals.GetHomeBody() ? " into the wild." : " (shipped home on the next supply run)."), 4f, ScreenMessageStyle.UPPER_CENTER);
@@ -261,9 +267,9 @@ namespace Xenobiology
                     bool known = scenX == null || scenX.IsDiscovered(l);
                     Texture2D tex = known ? (l.portraitTex ?? l.silhouetteTex) : (XenoSettings.ShowUndiscoveredSilhouettes ? l.silhouetteTex : null);
                     GUI.color = have ? Color.white : new Color(1f, 1f, 1f, 0.3f);
-                    GUILayout.BeginVertical(GUILayout.Width(84));
-                    if (tex != null) GUILayout.Box(tex, GUILayout.Width(80), GUILayout.Height(60)); else GUILayout.Box("?", GUILayout.Width(80), GUILayout.Height(60));
-                    GUILayout.Label("<size=10>" + (known ? l.displayName : "Unknown") + "</size>", small);
+                    GUILayout.BeginVertical(GUILayout.Width(UiScale.Px(84)));
+                    if (tex != null) GUILayout.Box(tex, GUILayout.Width(UiScale.Px(80)), GUILayout.Height(UiScale.Px(60))); else GUILayout.Box("?", GUILayout.Width(UiScale.Px(80)), GUILayout.Height(UiScale.Px(60)));
+                    GUILayout.Label(UiScale.Rich("<size=10>") + (known ? l.displayName : "Unknown") + "</size>", small);
                     GUILayout.EndVertical();
                     GUI.color = Color.white;
                     if (++col % 8 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
@@ -289,9 +295,9 @@ namespace Xenobiology
                 double served; scen.KeeperDays.TryGetValue(c.name, out served);
                 int tier = ZooScenario.TierFor(served);
                 string next = tier + 1 < ZooScenario.TierDays.Length ? string.Format(" · next experience at {0:F0} days", ZooScenario.TierDays[tier + 1]) : " · senior keeper";
-                GUILayout.Label(string.Format("<b>{0}</b>  level {1} scientist\n<size=11>{2:F0} days of service{3}{4}</size>", c.name, c.experienceLevel, served, next,
-                    c.rosterStatus != ProtoCrewMember.RosterStatus.Available ? " · <color=#E0B060>away on a mission</color>" : ""), wrap);
-                if (GUILayout.Button("Dismiss", GUILayout.Width(70))) { scen.Keepers.Remove(c.name); ZooScenario.Changed(); }
+                GUILayout.Label(string.Format(UiScale.Rich("<b>{0}</b>  level {1} scientist\n<size=11>{2:F0} days of service{3}{4}</size>"), c.name, c.experienceLevel, served, next,
+                    ZooRoster.Status(c) != ProtoCrewMember.RosterStatus.Available ? " · <color=#E0B060>away on a mission</color>" : ""), wrap);
+                if (GUILayout.Button("Dismiss", GUILayout.Width(UiScale.Px(70)))) { scen.Keepers.Remove(c.name); ZooScenario.Changed(); }
                 GUILayout.EndHorizontal();
             }
             if (scen.KeeperCrew().Count() >= scen.KeeperSlots) { GUILayout.Label("<color=#A0A0A0>All keeper posts are filled. Upgrade the zoo for more.</color>", small); return; }
@@ -300,7 +306,7 @@ namespace Xenobiology
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(string.Format("{0}  (level {1})", c.name, c.experienceLevel), wrap);
-                if (GUILayout.Button("Appoint", GUILayout.Width(70))) { scen.Keepers.Add(c.name); ZooScenario.Changed(); }
+                if (GUILayout.Button("Appoint", GUILayout.Width(UiScale.Px(70)))) { scen.Keepers.Add(c.name); ZooScenario.Changed(); }
                 GUILayout.EndHorizontal();
             }
         }
@@ -313,40 +319,40 @@ namespace Xenobiology
             GUILayout.BeginHorizontal();
             sandboxUndiscovered = GUILayout.Toggle(sandboxUndiscovered, " Include undiscovered species");
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Fill every empty enclosure", GUILayout.Width(200)))
+            if (GUILayout.Button("Fill every empty enclosure", GUILayout.Width(UiScale.Px(200))))
                 ScreenMessages.PostScreenMessage(scen.AutoFill(sandboxUndiscovered, true) + " animals added to the Xenozoo.", 4f, ScreenMessageStyle.UPPER_CENTER);
-            if (GUILayout.Button("Empty the zoo", GUILayout.Width(120))) scen.ClearAll();
+            if (GUILayout.Button("Empty the zoo", GUILayout.Width(UiScale.Px(120)))) scen.ClearAll();
             GUILayout.EndHorizontal();
             if (ZooScenario.Sandbox || XenoSettings.DebugMode)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Advance 1 day", GUILayout.Width(120))) scen.Tick(1f);
-                if (GUILayout.Button("Advance 10 days", GUILayout.Width(120))) scen.Tick(10f);
-                if (XenoSettings.DebugMode && GUILayout.Button("Re-site the zoo", GUILayout.Width(120)))
+                if (GUILayout.Button("Advance 1 day", GUILayout.Width(UiScale.Px(120)))) scen.Tick(1f);
+                if (GUILayout.Button("Advance 10 days", GUILayout.Width(UiScale.Px(120)))) scen.Tick(10f);
+                if (XenoSettings.DebugMode && GUILayout.Button("Re-site the zoo", GUILayout.Width(UiScale.Px(120))))
                 {
                     scen.siteKnown = false;
                     if (ZooFacility.Instance != null) { ZooFacility.Instance.site = ZooSite.Resolve(scen, f); ZooFacility.Instance.Rebuild(); }
                 }
                 if (XenoSettings.DebugMode && !ZooScenario.Sandbox)
                 {
-                    if (GUILayout.Button("Level -", GUILayout.Width(70))) { scen.level = Math.Max(1, scen.level - 1); ZooScenario.Changed(); }
-                    if (GUILayout.Button("Level +", GUILayout.Width(70))) { scen.level = Math.Min(f.MaxLevel, scen.level + 1); ZooScenario.Changed(); }
+                    if (GUILayout.Button("Level -", GUILayout.Width(UiScale.Px(70)))) { scen.level = Math.Max(1, scen.level - 1); ZooScenario.Changed(); }
+                    if (GUILayout.Button("Level +", GUILayout.Width(UiScale.Px(70)))) { scen.level = Math.Min(f.MaxLevel, scen.level + 1); ZooScenario.Changed(); }
                 }
                 GUILayout.EndHorizontal();
             }
 
-            GUILayout.Space(6);
+            GUILayout.Space(UiScale.Px(6));
             GUILayout.Label("Add one animal", header);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Filter:", GUILayout.Width(44));
-            sandboxFilter = GUILayout.TextField(sandboxFilter ?? "", GUILayout.Width(180));
-            GUILayout.Label("  Enclosure:", GUILayout.Width(74));
+            GUILayout.Label("Filter:", GUILayout.Width(UiScale.Px(44)));
+            sandboxFilter = GUILayout.TextField(sandboxFilter ?? "", GUILayout.Width(UiScale.Px(180)));
+            GUILayout.Label("  Enclosure:", GUILayout.Width(UiScale.Px(74)));
             var open = f.enclosures.Where(scen.Unlocked).ToList();
             if (sandboxEnclosure == null || !open.Any(e => e.id == sandboxEnclosure)) sandboxEnclosure = open.Count > 0 ? open[0].id : null;
             var cur = f.Enclosure(sandboxEnclosure);
-            if (GUILayout.Button("<", GUILayout.Width(24)) && open.Count > 0) sandboxEnclosure = open[(open.FindIndex(e => e.id == sandboxEnclosure) - 1 + open.Count) % open.Count].id;
-            GUILayout.Label(cur != null ? cur.displayName : "—", GUILayout.Width(170));
-            if (GUILayout.Button(">", GUILayout.Width(24)) && open.Count > 0) sandboxEnclosure = open[(open.FindIndex(e => e.id == sandboxEnclosure) + 1) % open.Count].id;
+            if (GUILayout.Button("<", GUILayout.Width(UiScale.Px(24))) && open.Count > 0) sandboxEnclosure = open[(open.FindIndex(e => e.id == sandboxEnclosure) - 1 + open.Count) % open.Count].id;
+            GUILayout.Label(cur != null ? cur.displayName : "—", GUILayout.Width(UiScale.Px(170)));
+            if (GUILayout.Button(">", GUILayout.Width(UiScale.Px(24))) && open.Count > 0) sandboxEnclosure = open[(open.FindIndex(e => e.id == sandboxEnclosure) + 1) % open.Count].id;
             GUILayout.EndHorizontal();
             if (cur == null) return;
             var scenX = XenoScenario.Instance;
@@ -358,13 +364,13 @@ namespace Xenobiology
                 if (flt.Length > 0 && !(l.displayName.ToLowerInvariant().Contains(flt) || (l.body ?? "").ToLowerInvariant().Contains(flt))) continue;
                 string why = scen.WhyNotHere(l, cur);
                 if (why != null && flt.Length == 0) continue;           // unfiltered: only what fits
-                if (++shown > 60) { GUILayout.Label("<size=10>...more: narrow the filter</size>", small); break; }
+                if (++shown > 60) { GUILayout.Label(UiScale.Rich("<size=10>...more: narrow the filter</size>"), small); break; }
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(l.displayName + "  <size=10>(" + l.body + ", " + l.habitat + ", " + l.size.ToString("F1") + " m)</size>", wrap);
+                GUILayout.Label(l.displayName + UiScale.Rich("  <size=10>(") + l.body + ", " + l.habitat + ", " + l.size.ToString("F1") + " m)</size>", wrap);
                 GUILayout.FlexibleSpace();
-                if (why != null) GUILayout.Label("<size=10><color=#C0A080>" + why + "</color></size>", small, GUILayout.Width(240));
+                if (why != null) GUILayout.Label(UiScale.Rich("<size=10><color=#C0A080>") + why + "</color></size>", small, GUILayout.Width(UiScale.Px(240)));
                 GUI.enabled = why == null;
-                if (GUILayout.Button("Add", GUILayout.Width(50))) { string w; scen.AddDirect(l, cur, out w); }
+                if (GUILayout.Button("Add", GUILayout.Width(UiScale.Px(50)))) { string w; scen.AddDirect(l, cur, out w); }
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }

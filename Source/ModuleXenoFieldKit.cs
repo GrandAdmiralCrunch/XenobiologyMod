@@ -424,6 +424,8 @@ namespace Xenobiology
                 string b = string.IsNullOrEmpty(biome) ? "" : biome;
                 ScienceSubject subj = ResearchAndDevelopment.GetExperimentSubject(exp, sit, sourceId, sourceTitle, body, b, ScienceUtil.GetBiomedisplayName(body, b));
                 subj.scienceCap = value * subj.subjectValue;
+                // with Kerbalism's science feature the notes become a file on one of the vessel's drives (optional XenoKerbalism plugin)
+                if (KerbalismBridge.Active && KerbalismBridge.Store(v, subj, value, sourceTitle, resultText, storedVerb)) return;
                 float amount = value * subj.dataScale;
                 string title = exp.experimentTitle + ": " + sourceTitle + " (" + body.displayName.LocalizeRemoveGender() + ")";
                 var data = new ScienceData(amount, 1f, 0f, subj.id, title, false, pm.part.flightID);

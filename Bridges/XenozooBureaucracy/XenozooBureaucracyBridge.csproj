@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Optional plugin, built next to Xenobiology.dll. Build:
+         dotnet build -c Release -p:KSPDIR="C:\path\to\Kerbal Space Program"
+       KSPDIR must also hold the mods this plugin talks to (see the Reference items below); each can be pointed
+       elsewhere with its own property. Nothing here is referenced by Xenobiology.dll: without this plugin, or without
+       the mods it needs (KSP then does not load it: KSPAssemblyDependency), Xenobiology works as it always did. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>XenozooBureaucracyBridge</AssemblyName>
+    <RootNamespace>XenozooBureaucracyBridge</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <KSPDIR Condition="'$(KSPDIR)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program</KSPDIR>
+    <KSPManaged>$(KSPDIR)\KSP_x64_Data\Managed</KSPManaged>
+    <HarmonyDll Condition="'$(HarmonyDll)' == ''">$(KSPDIR)\GameData\000_Harmony\0Harmony.dll</HarmonyDll>
+    <BureaucracyDll Condition="'$(BureaucracyDll)' == ''">$(KSPDIR)\GameData\Bureaucracy\Bureaucracy.dll</BureaucracyDll>
+    <OutputPath>..\..\GameData\Xenobiology\Plugins\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <NoWarn>CS0414;CS0649;CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(KSPManaged)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(KSPManaged)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(KSPManaged)\UnityEngine*.dll" Private="false" />
+    <Reference Include="$(HarmonyDll)" Private="false" />
+    <Reference Include="$(BureaucracyDll)" Private="false" />
+    <ProjectReference Include="..\..\Source\Xenobiology.csproj" Private="false" />
+  </ItemGroup>
+</Project>

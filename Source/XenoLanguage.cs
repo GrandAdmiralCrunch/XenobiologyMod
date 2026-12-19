@@ -519,7 +519,7 @@ namespace Xenobiology
             if (d == null || sc == null) return;
             float pts = sc.Points(d);
             int reached = d.StageAt(pts);
-            GUILayout.Space(6);
+            GUILayout.Space(UiScale.Px(6));
             GUILayout.Label(string.Format("<b>Language:</b> {0}  -  {1:F0}% understood{2}", d.displayName, pts,
                 reached >= 0 ? " (" + d.stages[reached].displayName + ")" : ""), small);
             if (reached + 1 < d.stages.Count)

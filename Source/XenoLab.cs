@@ -179,7 +179,7 @@ namespace Xenobiology
             double frac = 1.0;
             if (ecPerSecond > 0f)
             {   // at high warp the batteries may not cover a whole frame: work only as far as the power reaches
-                double want = ecPerSecond * dt, got = part.RequestResource("ElectricCharge", want);
+                double want = ecPerSecond * dt, got = KerbalismPowerGate.RequestResource(part, "ElectricCharge", want, this);
                 frac = want > 0 ? Math.Min(1.0, got / want) : 1.0;
                 if (frac < 0.05) { if (uiTimer <= 0f) status = "no power"; return; }
             }
@@ -213,6 +213,7 @@ namespace Xenobiology
                 string src = item.key.Replace(':', '_');
                 ScienceSubject subj = ResearchAndDevelopment.GetExperimentSubject(exp, ExperimentSituations.SrfLanded, src, item.title, body, "", "");
                 subj.scienceCap = item.value * subj.subjectValue;
+                if (KerbalismBridge.Active && KerbalismBridge.Store(vessel, subj, item.value, item.title, null, "Analysis results stored")) return;
                 string title = exp.experimentTitle + ": " + item.title + " (" + body.displayName.LocalizeRemoveGender() + ")";
                 var data = new ScienceData(item.value * subj.dataScale, 1f, 0f, subj.id, title, false, part.flightID);
                 ModuleScienceContainer box = XenoSettings.RequireRecoveryForScience ? vessel.FindPartModuleImplementing<ModuleScienceContainer>() : null;

@@ -224,6 +224,7 @@ namespace Xenobiology
 
         void OnDestroy()
         {
+            RideGuard.Free(held);
             if (heldRock != null) Destroy(heldRock);
         }
     }

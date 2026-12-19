@@ -349,7 +349,9 @@ namespace Xenobiology
             root.transform.position = b.GetWorldSurfacePosition(site.lat, site.lon, site.alt);
             root.transform.rotation = Quaternion.LookRotation(fwd, up);
             float sx = Vector3.Dot(root.transform.right, right) >= 0f ? 1f : -1f;
-            root.transform.SetParent(b.pqsController != null ? b.pqsController.transform : b.transform, true);
+            // not a child of the planet's PQS (whose origin is the planet's centre: decimetre float steps out here), but a
+            // top-level object that ZooPlace keeps at the site's exact position
+            ZooPlace.Adopt(root.transform, b.pqsController != null ? b.pqsController.transform : b.transform, true, site.body, site.lat, site.lon, site.alt, site.heading);
             builder = new ZooBuilder(root.transform, sx);
             var B = builder;
 
@@ -394,7 +396,7 @@ namespace Xenobiology
             if (seaDef != null && pens.TryGetValue(seaDef.id, out seaPen) && scen.Unlocked(seaDef)) BuildSeaPen(seaDef, seaPen);
 
             // thousands of bars, posts and ribs: batch them (the root can still move with the planet)
-            try { StaticBatchingUtility.Combine(root); } catch (Exception e) { XenoLog.Warn("Xenozoo: static batching failed: " + e.Message); }
+            try { ZooKerbals.Combine(root); } catch (Exception e) { XenoLog.Warn("Xenozoo: static batching failed: " + e.Message); }
             // fountain jets and waterfalls move, so they come after the batch
             if (grounds != null) foreach (var a in grounds.postBatch) { try { a(); } catch (Exception e) { XenoLog.Warn("Xenozoo: " + e.Message); } }
             signs = B.Group("signs");
@@ -410,7 +412,7 @@ namespace Xenobiology
                     var way = new ZooWayfinding(B, grounds, signMaker, pens);
                     way.Build(wf.transform);
                     wayTextures.AddRange(way.textures);
-                    StaticBatchingUtility.Combine(wf);
+                    ZooKerbals.Combine(wf);
                 }
                 catch (Exception e) { XenoLog.Error("Xenozoo wayfinding: " + e); }
                 try
@@ -434,7 +436,7 @@ namespace Xenobiology
             }
             // moving parts are built after the batching: the Skyfari (aerial tram)
             if (f.skyfari != null && level >= f.skyfari.level)
-                try { ZooSkyfari.Build(root, B, f.skyfari); foreach (var c in root.GetComponentsInChildren<Collider>(true)) myColliders.Add(c); }
+                try { ZooSkyfari.Build(root, B, f.skyfari); ZooModels.Skyfari(root); foreach (var c in root.GetComponentsInChildren<Collider>(true)) myColliders.Add(c); }
                 catch (Exception e) { XenoLog.Error("Xenozoo Skyfari: " + e); }
             dirtyBuild = false;
             foreach (var c in B.colliders) myColliders.Add(c);
@@ -708,7 +710,9 @@ namespace Xenobiology
             var r = new System.Random(e.id.GetHashCode());
             // tiers of slabs (floors), each a little smaller and higher, with boulders round them
             float sx = e.width * 0.45f, sz = e.length * 0.4f, y = 0f;
-            for (int tier = 0; tier < 3; tier++)
+            // no pile when Parallax's boulder is there to stand in the pen instead (ZooModels.Boulder)
+            int tiers = ZooModels.KopjeRocks();
+            for (int tier = 0; tier < tiers; tier++)
             {
                 float th = 1.1f + (float)r.NextDouble() * 0.5f;
                 float ox = ((float)r.NextDouble() - 0.5f) * 2f, oz = ((float)r.NextDouble() - 0.5f) * 2f;
@@ -943,11 +947,18 @@ namespace Xenobiology
                 try { signMaker.Build(signs.transform, holos.transform, e, sxp, szp, yaw, indoor); }
                 catch (Exception ex) { XenoLog.Warn("Xenozoo sign " + e.id + ": " + ex.Message); }
             }
-            try { StaticBatchingUtility.Combine(signs); } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooFacility:946", swallowedEx); }
+            try { ZooKerbals.Combine(signs); } catch (Exception swallowedEx) { XenoLog.Swallowed("ZooFacility:946", swallowedEx); }
             dirtySigns = false;
         }
 
         void SignSpot(ZooPen pen, out float x, out float z, out float yaw)
+        {
+            // a sign placed by config (XENOZOO_SIGN_SPOTS) stands there; either way ZooKerbals notes where the sign is
+            if (!ZooKerbals.SignOverride(pen, out x, out z, out yaw)) DefaultSignSpot(pen, out x, out z, out yaw);
+            ZooKerbals.SignAt(pen.def.id, x, z);
+        }
+
+        void DefaultSignSpot(ZooPen pen, out float x, out float z, out float yaw)
         {
             var e = pen.def;
             float gap = e.kind == ZooKind.Tank || e.kind == ZooKind.Vivarium || e.kind == ZooKind.Nocturnal ? 0.9f : 2.2f;
@@ -991,6 +1002,7 @@ namespace Xenobiology
 
         void Update()
         {
+            ZooPlace.Place();
             if (root == null && !dirtyBuild) { if (site == null) return; }
             if (dirtyBuild && site != null && ZooScenario.Instance != null)
             {
@@ -1030,14 +1042,17 @@ namespace Xenobiology
             return null;
         }
 
+        float uiScaleApplied;
+
         void OnGUI()
         {
+            UiScale.Sync(ref uiScaleApplied);
             if (!hover || HighLogic.LoadedScene != GameScenes.SPACECENTER || ZooScenario.Instance == null) return;
             var L = ZooDefs.Facility.Level(ZooScenario.Instance.Level);
             string s = "<b>" + ZooDefs.Facility.title + "</b>\n" + (L != null ? "Level " + L.level + ": " + L.name : "") + "\n" + (ZooScenario.Instance != null && ZooScenario.Instance.visitorsPerDay > 0 ? string.Format("{0:N0} visitors a day ({1} on the grounds)\n", ZooScenario.Instance.visitorsPerDay, ZooVisitors.OnGrounds) : "") + "<i>Click to open the Xenozoo</i>";
-            var st = new GUIStyle(HighLogic.Skin.box) { richText = true, alignment = TextAnchor.MiddleLeft, wordWrap = true, fontSize = 13 };
+            var st = new GUIStyle(UiScale.Skin.box) { richText = true, alignment = TextAnchor.MiddleLeft, wordWrap = true, fontSize = UiScale.Font(13) };
             Vector2 m = Event.current.mousePosition;
-            GUI.Box(new Rect(m.x + 18, m.y + 8, 260, 82), s, st);
+            GUI.Box(new Rect(m.x + UiScale.Px(18), m.y + UiScale.Px(8), UiScale.Px(260), UiScale.Px(82)), s, st);
         }
 
         // ---- flight: culling, residents, interactions
@@ -1047,6 +1062,9 @@ namespace Xenobiology
             Vessel v = FlightGlobals.ActiveVessel;
             if (v == null) return;
             double d = v.mainBody == site.body ? (v.GetWorldPos3D() - root.transform.position).magnitude : double.MaxValue;
+            // the animals follow the flight camera, not the active vessel (ZooCamera); the zoo itself is still shown by the vessel's distance
+            var fd = ZooDefs.Facility;
+            d = ZooCamera.Gate(d, residentsOut, root, fd.halfWidth, fd.back, fd.front);
             bool show = d < CullRange;
             if (root.activeSelf != show) root.SetActive(show);
             syncTimer -= Time.deltaTime;
@@ -1100,7 +1118,7 @@ namespace Xenobiology
         {
             var sp = XenoSpawner.Instance; if (sp == null) return null;
             double la, lo;
-            pen.RandomPoint(rng, pen.Margin(def) + 0.3, out la, out lo);
+            ZooKerbals.OpenPoint(pen, rng, pen.Margin(def) + 0.3, out la, out lo);      // on open ground, not under a lookout or among posts
             var c = sp.Spawn(def, site.body, la, lo);
             if (c == null) return null;
             c.zooPen = pen; c.zooResidentId = residentId;

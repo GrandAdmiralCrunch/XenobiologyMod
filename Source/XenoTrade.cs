@@ -550,7 +550,7 @@ namespace Xenobiology
                 ScienceSubject subj = ResearchAndDevelopment.GetExperimentSubject(exp, ExperimentSituations.SrfLanded, g.part, g.displayName, body, "", "");
                 subj.scienceCap = g.scienceCap * subj.subjectValue;
                 float total = 0f;
-                for (int i = 0; i < n; i++) total += ResearchAndDevelopment.Instance.SubmitScienceData(g.science * subj.dataScale, subj, 1f, pv, false);
+                for (int i = 0; i < n; i++) total += KerbalismBridge.SubmitArtifact(ResearchAndDevelopment.Instance, g.science * subj.dataScale, subj, 1f, pv, false);
                 return total;
             }
             catch (Exception e) { XenoLog.Warn("Artifact science failed: " + e.Message); return 0f; }
@@ -1044,11 +1044,14 @@ namespace Xenobiology
 
         // ------------------------------------------------------------------ trade window
 
+        float uiScaleApplied;
+
         void OnGUI()
         {
+            if (UiScale.Sync(ref uiScaleApplied, ref win)) rich = null;      // the game's UI scale changed: rebuild the styles
             if (!showTrade || market == null || !HighLogic.LoadedSceneIsFlight || vessel != FlightGlobals.ActiveVessel) return;
-            GUI.skin = HighLogic.Skin;
-            win = GUILayout.Window(GetInstanceID(), win, DrawTrade, market.displayName, GUILayout.Width(600), GUILayout.Height(560));
+            GUI.skin = UiScale.Skin;
+            win = GUILayout.Window(GetInstanceID(), win, DrawTrade, market.displayName, GUILayout.Width(UiScale.Px(600)), GUILayout.Height(UiScale.Px(560)));
         }
 
         static GUIStyle rich, small, head, price, note, btn;
@@ -1075,12 +1078,12 @@ namespace Xenobiology
         void Styles()
         {
             if (rich != null) return;
-            rich = new GUIStyle(HighLogic.Skin.label) { richText = true, wordWrap = true, fontSize = 13 };
-            small = new GUIStyle(rich) { fontSize = 11 };
-            head = new GUIStyle(rich) { fontSize = 15, fontStyle = FontStyle.Bold };
-            price = new GUIStyle(rich) { fontSize = 14, alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
-            note = new GUIStyle(rich) { fontSize = 13, fontStyle = FontStyle.Italic };
-            btn = new GUIStyle(HighLogic.Skin.button) { fontSize = 13, fontStyle = FontStyle.Bold };
+            rich = new GUIStyle(UiScale.Skin.label) { richText = true, wordWrap = true, fontSize = UiScale.Font(13) };
+            small = new GUIStyle(rich) { fontSize = UiScale.Font(11) };
+            head = new GUIStyle(rich) { fontSize = UiScale.Font(15), fontStyle = FontStyle.Bold };
+            price = new GUIStyle(rich) { fontSize = UiScale.Font(14), alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
+            note = new GUIStyle(rich) { fontSize = UiScale.Font(13), fontStyle = FontStyle.Italic };
+            btn = new GUIStyle(UiScale.Skin.button) { fontSize = UiScale.Font(13), fontStyle = FontStyle.Bold };
         }
 
         void DrawTrade(int id)
@@ -1094,32 +1097,32 @@ namespace Xenobiology
             // purse and the merchant's words
             GUILayout.BeginHorizontal();
             var gi = Icon(CoinPart(true)); var si = Icon(CheapestCoin());
-            if (gi != null) GUILayout.Label(gi, GUILayout.Width(28), GUILayout.Height(28));
-            GUILayout.Label(string.Format("<b>{0}</b>", g), head, GUILayout.Width(36));
-            if (si != null) GUILayout.Label(si, GUILayout.Width(28), GUILayout.Height(28));
-            GUILayout.Label(string.Format("<b>{0}</b>", s), head, GUILayout.Width(36));
-            GUILayout.Label(string.Format("{0}'s purse: worth <b>{1:F0} silver</b>  <size=11>(a gold coin is {2})</size>", Who, purse, GoldValue()), rich);
+            if (gi != null) GUILayout.Label(gi, GUILayout.Width(UiScale.Px(28)), GUILayout.Height(UiScale.Px(28)));
+            GUILayout.Label(string.Format("<b>{0}</b>", g), head, GUILayout.Width(UiScale.Px(36)));
+            if (si != null) GUILayout.Label(si, GUILayout.Width(UiScale.Px(28)), GUILayout.Height(UiScale.Px(28)));
+            GUILayout.Label(string.Format("<b>{0}</b>", s), head, GUILayout.Width(UiScale.Px(36)));
+            GUILayout.Label(string.Format(UiScale.Rich("{0}'s purse: worth <b>{1:F0} silver</b>  <size=11>(a gold coin is {2})</size>"), Who, purse, GoldValue()), rich);
             GUILayout.EndHorizontal();
             if (!string.IsNullOrEmpty(tradeNote))
                 GUILayout.Label((noteGood ? "<color=#B8E8A0>" : "<color=#F0C8A0>") + tradeNote + "</color>", note);
-            GUILayout.Space(4);
+            GUILayout.Space(UiScale.Px(4));
             GUILayout.BeginHorizontal();
             if (GUILayout.Toggle(tab == 0, string.Format(" Buy ({0}) ", market.sells.Count), btn)) tab = 0;
             if (market.buys.Count > 0 && GUILayout.Toggle(tab == 1, string.Format(" Sell ({0}) ", market.buys.Count(b => XenoTrade.Count(inv, b.part) > 0)), btn)) tab = 1;
             GUILayout.EndHorizontal();
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(380));
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(UiScale.Px(380)));
             if (tab == 0)
                 foreach (var o in market.sells)
                 {
                     string sk = "stock:" + market.name + ":" + o.good + ":" + day;
                     int sold = st != null ? (int)st.Get(sk) : 0, left = o.stock - sold, have = XenoTrade.Count(inv, o.good);
-                    GUILayout.BeginHorizontal(HighLogic.Skin.box);
+                    GUILayout.BeginHorizontal(UiScale.Skin.box);
                     Row(o.good, o.def.displayName, o.def.description + Elsewhere(o.good, o.price),
                         left > 0 ? string.Format("{0} left today{1}", left, have > 0 ? " - you carry " + have : "") : "<color=#E08080>sold out until tomorrow</color>");
-                    GUILayout.Label(string.Format("{0:F0}<size=11> silver</size>", o.price), price, GUILayout.Width(70));
+                    GUILayout.Label(string.Format(UiScale.Rich("{0:F0}<size=11> silver</size>"), o.price), price, GUILayout.Width(UiScale.Px(70)));
                     bool can = left > 0 && purse + 1e-3f >= o.price;
                     GUI.enabled = can;
-                    if (GUILayout.Button(purse + 1e-3f >= o.price ? "Buy" : "Too dear", btn, GUILayout.Width(80), GUILayout.Height(40))) Buy(o, sk, sold);
+                    if (GUILayout.Button(purse + 1e-3f >= o.price ? "Buy" : "Too dear", btn, GUILayout.Width(UiScale.Px(80)), GUILayout.Height(UiScale.Px(40)))) Buy(o, sk, sold);
                     GUI.enabled = true;
                     GUILayout.EndHorizontal();
                 }
@@ -1128,11 +1131,11 @@ namespace Xenobiology
                 {
                     string bk = "bought:" + market.name + ":" + b.part + ":" + day;
                     int got = st != null ? (int)st.Get(bk) : 0, have = XenoTrade.Count(inv, b.part), want = Math.Max(0, b.perDay - got);
-                    GUILayout.BeginHorizontal(HighLogic.Skin.box);
+                    GUILayout.BeginHorizontal(UiScale.Skin.box);
                     Row(b.part, b.displayName, Paid(b.part, b.price),
                         string.Format("you carry {0}; they will take {1} more today", have, want));
-                    GUILayout.Label(string.Format("{0:F0}<size=11> silver</size>", b.price), price, GUILayout.Width(70));
-                    GUILayout.BeginVertical(GUILayout.Width(80));
+                    GUILayout.Label(string.Format(UiScale.Rich("{0:F0}<size=11> silver</size>"), b.price), price, GUILayout.Width(UiScale.Px(70)));
+                    GUILayout.BeginVertical(GUILayout.Width(UiScale.Px(80)));
                     GUI.enabled = have > 0 && want > 0;
                     if (GUILayout.Button("Sell 1", btn)) Sell(b, bk, got, 1);
                     if (GUILayout.Button("Sell " + Math.Min(have, want), btn)) Sell(b, bk, got, Math.Min(have, want));
@@ -1148,12 +1151,12 @@ namespace Xenobiology
         void Row(string part_, string title, string desc, string status)
         {
             var ic = Icon(part_);
-            if (ic != null) GUILayout.Label(ic, GUILayout.Width(56), GUILayout.Height(56));
-            else GUILayout.Space(60);
+            if (ic != null) GUILayout.Label(ic, GUILayout.Width(UiScale.Px(56)), GUILayout.Height(UiScale.Px(56)));
+            else GUILayout.Space(UiScale.Px(60));
             GUILayout.BeginVertical();
             GUILayout.Label("<b>" + title + "</b>", rich);
             if (!string.IsNullOrEmpty(desc)) GUILayout.Label(desc, small);
-            GUILayout.Label("<size=11><color=#C8C8A0>" + status + "</color></size>", small);
+            GUILayout.Label(UiScale.Rich("<size=11><color=#C8C8A0>") + status + "</color></size>", small);
             GUILayout.EndVertical();
         }
 

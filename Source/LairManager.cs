@@ -105,7 +105,7 @@ namespace Xenobiology
                 {
                     rec.discovered = true;
                     string msg = string.IsNullOrEmpty(d.discoverMessage) ? "Something enormous has been moving boulders around" : d.discoverMessage;
-                    ScreenMessages.PostScreenMessage(string.Format("<color=#C8B08A>{3} {0:F0} km {1} of here...</color>",
+                    ScreenMessages.PostScreenMessage(string.Format("<color=#C8B08A>{2} {0:F0} km {1} of here...</color>",
                         dist / 1000.0, Geo.CompassName(Geo.Bearing(v.mainBody, v.latitude, v.longitude, rec.lat, rec.lon)), msg), 8f, ScreenMessageStyle.UPPER_CENTER);
                 }
                 if (rec.discovered && d.waypoint && XenoSettings.LairWaypoints) EnsureWaypoint(d, rec);

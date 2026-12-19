@@ -102,8 +102,8 @@ namespace Xenobiology
             bool kept = here.Count > 0 || zoo.Exhibited.Contains(l.name) || zoo.Exhibited.Contains(adult.name);
             ZooSpeciesInfo info = ZooDefs.Info(adult);
 
-            GUILayout.Space(6);
-            GUILayout.Label("<color=#A8D8A8>Xenozoo research</color>  <size=10>" + ZooScenario.TierNames[tier] + " (" + tier + "/" + ZooScenario.MaxTier + ")</size>", header);
+            GUILayout.Space(UiScale.Px(6));
+            GUILayout.Label(UiScale.Rich("<color=#A8D8A8>Xenozoo research</color>  <size=10>") + ZooScenario.TierNames[tier] + " (" + tier + "/" + ZooScenario.MaxTier + ")</size>", header);
             if (!kept)
             {
                 GUILayout.Label("<color=#A0A0A0>Bring a live specimen to the Xenozoo and study it there to learn more about how it lives.</color>", small);

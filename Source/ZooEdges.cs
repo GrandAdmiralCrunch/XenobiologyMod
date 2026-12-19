@@ -325,7 +325,7 @@ namespace Xenobiology
             if (front != null) postBatchTextures.Add(front);
             if (back != null) postBatchTextures.Add(back);
             Vector3 dirL = B.P(br.dir.x, 0f, br.dir.y).normalized;
-            float bw = w + 1.4f;
+            float bw = w + 0.3f;      // the board fits between its piers (w + 1.4 hid both ends of the text behind them)
             foreach (var face in new[] { new KeyValuePair<Texture2D, float>(front, 1f), new KeyValuePair<Texture2D, float>(back, -1f) })
             {
                 if (face.Key == null) continue;

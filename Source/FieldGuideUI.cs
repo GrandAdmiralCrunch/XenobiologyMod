@@ -29,7 +29,12 @@ namespace Xenobiology
         }
 
         const int WinId = 0x58454E4F, DbgId = 0x58454E50;
-        const float NodeW = 150f, NodeH = 30f, ColW = 190f, RowH = 40f;
+        // tree layout, in pixels at the game's UI scale
+        static float NodeW { get { return UiScale.Px(150f); } }
+        static float NodeH { get { return UiScale.Px(30f); } }
+        static float ColW { get { return UiScale.Px(190f); } }
+        static float RowH { get { return UiScale.Px(40f); } }
+        float uiScaleApplied;
 
         static bool visible;
         bool showDebug;
@@ -101,13 +106,13 @@ namespace Xenobiology
         void InitStyles()
         {
             if (small != null) return;
-            small = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true };
+            small = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(11), wordWrap = true };
             smallCenter = new GUIStyle(small) { alignment = TextAnchor.UpperCenter };
-            title = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold, wordWrap = true };
-            header = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold };
-            italic = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Italic, wordWrap = true };
-            wrap = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
-            nodeStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
+            title = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(16), fontStyle = FontStyle.Bold, wordWrap = true };
+            header = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(13), fontStyle = FontStyle.Bold };
+            italic = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(12), fontStyle = FontStyle.Italic, wordWrap = true };
+            wrap = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(12), wordWrap = true };
+            nodeStyle = new GUIStyle(GUI.skin.label) { fontSize = UiScale.Font(11), alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
             nodeStyle.normal.textColor = Color.white;
             foreach (var st in new[] { small, smallCenter, title, header, italic, wrap, nodeStyle }) st.richText = true;
             toggleBtn = new GUIStyle(GUI.skin.button) { richText = true, alignment = TextAnchor.MiddleLeft, wordWrap = true };
@@ -115,8 +120,10 @@ namespace Xenobiology
 
         void OnGUI()
         {
+            // the game's UI scale changed: the windows are resized, styles and the tree layout rebuilt
+            if (UiScale.Sync(ref uiScaleApplied, ref win, ref dbgWin)) { small = null; treeDirty = true; }
             if (!SceneOk) return;
-            GUI.skin = HighLogic.Skin;
+            GUI.skin = UiScale.Skin;
             InitStyles();
             if (visible) win = GUILayout.Window(WinId, win, DrawWindow, "Xenobiology Field Guide");
             if (showDebug) dbgWin = GUILayout.Window(DbgId, dbgWin, DrawDebug, "Xenobiology Debug");
@@ -146,21 +153,21 @@ namespace Xenobiology
 
             GUILayout.BeginHorizontal();
             // ---- left: biospheres
-            GUILayout.BeginVertical(GUILayout.Width(200));
+            GUILayout.BeginVertical(GUILayout.Width(UiScale.Px(200)));
             GUILayout.Label("Biospheres", header);
-            scrollList = GUILayout.BeginScrollView(scrollList, GUILayout.Width(200));
+            scrollList = GUILayout.BeginScrollView(scrollList, GUILayout.Width(UiScale.Px(200)));
             if (bios.Count == 0)
                 GUILayout.Label("No extraterrestrial life has been catalogued yet.\n\nSend kerbals out on EVA on promising worlds and use 'Observe Lifeform' when something moves nearby. Scientists can study fossil outcrops.", wrap);
             foreach (var b in bios)
             {
                 int total = XenoDatabase.Lifeforms.Values.Count(l => l.parentClade != null && l.parentClade.biosphere == b.name);
                 int found = XenoDatabase.Lifeforms.Values.Count(l => l.parentClade != null && l.parentClade.biosphere == b.name && scen.IsDiscovered(l));
-                string label = b.displayName + "\n<size=10>" + (b.extinct ? "extinct — " : "") + (total > 0 ? found + "/" + total + " species" : "");
+                string label = b.displayName + UiScale.Rich("\n<size=10>") + (b.extinct ? "extinct — " : "") + (total > 0 ? found + "/" + total + " species" : "");
                 int mt = MicrobesOf(b).Count();
                 if (mt > 0) label += (total > 0 ? " · " : "") + MicrobesOf(b).Count(MicrobeBridge.IsDiscovered) + "/" + mt + " microbes";
                 label += "</size>";
                 bool on = selBio == b.name;
-                if (GUILayout.Toggle(on, label, toggleBtn, GUILayout.MinHeight(38)) && !on) { selBio = b.name; selected = null; treeDirty = true; }
+                if (GUILayout.Toggle(on, label, toggleBtn, GUILayout.MinHeight(UiScale.Px(38))) && !on) { selBio = b.name; selected = null; treeDirty = true; }
             }
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
@@ -173,7 +180,7 @@ namespace Xenobiology
                 string n = t == Tab.Tree ? "Tree of Life" : t.ToString();
                 if (GUILayout.Toggle(tab == t, n, GUI.skin.button)) tab = t;
             }
-            if (XenoSettings.XenozooEnabled && GUILayout.Button("Xenozoo", GUILayout.Width(80))) ZooUI.Toggle();   // ZooUI.cs
+            if (XenoSettings.XenozooEnabled && GUILayout.Button("Xenozoo", GUILayout.Width(UiScale.Px(80)))) ZooUI.Toggle();   // ZooUI.cs
             GUILayout.EndHorizontal();
             BiosphereDef bio = selBio != null ? XenoDatabase.Biospheres[selBio] : null;
             if (bio != null)
@@ -188,15 +195,15 @@ namespace Xenobiology
             GUILayout.EndVertical();
 
             // ---- right: detail
-            GUILayout.BeginVertical(GUILayout.Width(290));
-            scrollDetail = GUILayout.BeginScrollView(scrollDetail, GUILayout.Width(290));
+            GUILayout.BeginVertical(GUILayout.Width(UiScale.Px(290)));
+            scrollDetail = GUILayout.BeginScrollView(scrollDetail, GUILayout.Width(UiScale.Px(290)));
             DrawDetail(scen, bio);
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
 
-            if (GUI.Button(new Rect(win.width - 24, 4, 20, 18), "x")) { visible = false; if (button != null) button.SetFalse(false); }
-            GUI.DragWindow(new Rect(0, 0, win.width, 24));
+            if (GUI.Button(new Rect(win.width - UiScale.Px(24), UiScale.Px(4), UiScale.Px(20), UiScale.Px(18)), "x")) { visible = false; if (button != null) button.SetFalse(false); }
+            GUI.DragWindow(new Rect(0, 0, win.width, UiScale.Px(24)));
         }
 
         static IEnumerable<MicrobeDef> MicrobesOf(BiosphereDef b)
@@ -227,9 +234,9 @@ namespace Xenobiology
                 .OrderBy(l => !scen.IsDiscovered(l)).ThenBy(l => l.parentClade.depth).ThenBy(l => l.displayName).ToList();
             int hidden = 0;
             scrollMain = GUILayout.BeginScrollView(scrollMain);
-            const float cw = 128, ch = 158;
-            float avail = Mathf.Max(cw, win.width - 200 - 290 - 50);
-            int perRow = Mathf.Max(1, (int)(avail / (cw + 6)));
+            float cw = UiScale.Px(128), ch = UiScale.Px(158);
+            float avail = Mathf.Max(cw, win.width - UiScale.Px(200) - UiScale.Px(290) - UiScale.Px(50));
+            int perRow = Mathf.Max(1, (int)(avail / UiScale.Px(134)));
             int i = 0;
             GUILayout.BeginHorizontal();
             foreach (var l in list)
@@ -241,10 +248,10 @@ namespace Xenobiology
                 Rect r = GUILayoutUtility.GetRect(cw, ch, GUILayout.Width(cw), GUILayout.Height(ch));
                 bool sel = selected == (object)l;
                 GUI.Box(r, "");
-                if (sel) DrawFrame(r, new Color(0.5f, 1f, 0.6f), 2);
-                Rect img = new Rect(r.x + 8, r.y + 6, cw - 16, cw - 16);
+                if (sel) DrawFrame(r, new Color(0.5f, 1f, 0.6f), UiScale.Px(2));
+                Rect img = new Rect(r.x + UiScale.Px(8), r.y + UiScale.Px(6), UiScale.Px(112), UiScale.Px(112));
                 DrawSilhouette(img, l.silhouetteTex, known ? l.look.color : new Color(0.06f, 0.07f, 0.09f), known);
-                GUI.Label(new Rect(r.x + 2, r.y + cw - 8, cw - 4, 36), known ? l.displayName : "???", smallCenter);
+                GUI.Label(new Rect(r.x + UiScale.Px(2), r.y + cw - UiScale.Px(8), UiScale.Px(124), UiScale.Px(36)), known ? l.displayName : "???", smallCenter);
                 if (GUI.Button(r, "", GUIStyle.none)) selected = l;
             }
             GUILayout.EndHorizontal();
@@ -266,7 +273,7 @@ namespace Xenobiology
                 GUI.color = new Color(0.15f, 0.15f, 0.18f);
                 GUI.DrawTexture(r, white);
                 GUI.color = Color.white;
-                GUI.Label(r, "?", new GUIStyle(title) { alignment = TextAnchor.MiddleCenter, fontSize = 40 });
+                GUI.Label(r, "?", new GUIStyle(title) { alignment = TextAnchor.MiddleCenter, fontSize = UiScale.Font(40) });
             }
             GUI.color = old;
         }
@@ -293,8 +300,8 @@ namespace Xenobiology
             treeRoot = r;
             float row = 0; int maxDepth = 0;
             Layout(treeRoot, 0, ref row, ref maxDepth);
-            treeW = (maxDepth + 1) * ColW + 20;
-            treeH = row * RowH + 20;
+            treeW = (maxDepth + 1) * ColW + UiScale.Px(20);
+            treeH = row * RowH + UiScale.Px(20);
         }
 
         TreeNode BuildClade(CladeDef c, XenoScenario scen)
@@ -353,9 +360,9 @@ namespace Xenobiology
 
         void Layout(TreeNode n, int depth, ref float row, ref int maxDepth)
         {
-            n.x = 10 + depth * ColW;
+            n.x = UiScale.Px(10) + depth * ColW;
             maxDepth = Math.Max(maxDepth, depth);
-            if (n.children.Count == 0) { n.y = 10 + row * RowH; row += 1; return; }
+            if (n.children.Count == 0) { n.y = UiScale.Px(10) + row * RowH; row += 1; return; }
             foreach (var c in n.children) Layout(c, depth + 1, ref row, ref maxDepth);
             n.y = (n.children[0].y + n.children[n.children.Count - 1].y) * 0.5f;
         }
@@ -382,8 +389,8 @@ namespace Xenobiology
         {
             Color old = GUI.color; GUI.color = c;
             if (x2 < x1) { float t = x1; x1 = x2; x2 = t; }
-            if (!dashed) GUI.DrawTexture(new Rect(x1, y - 1, x2 - x1, 2), white);
-            else for (float x = x1; x < x2; x += 8) GUI.DrawTexture(new Rect(x, y - 1, Mathf.Min(5, x2 - x), 2), white);
+            if (!dashed) GUI.DrawTexture(new Rect(x1, y - UiScale.Px(1), x2 - x1, UiScale.Px(2)), white);
+            else for (float x = x1; x < x2; x += UiScale.Px(8)) GUI.DrawTexture(new Rect(x, y - UiScale.Px(1), Mathf.Min(UiScale.Px(5), x2 - x), UiScale.Px(2)), white);
             GUI.color = old;
         }
 
@@ -391,7 +398,7 @@ namespace Xenobiology
         {
             Color old = GUI.color; GUI.color = c;
             if (y2 < y1) { float t = y1; y1 = y2; y2 = t; }
-            GUI.DrawTexture(new Rect(x - 1, y1, 2, y2 - y1 + 2), white);
+            GUI.DrawTexture(new Rect(x - UiScale.Px(1), y1, UiScale.Px(2), y2 - y1 + UiScale.Px(2)), white);
             GUI.color = old;
         }
 
@@ -424,8 +431,8 @@ namespace Xenobiology
             GUI.color = old;
             object key = (object)n.species ?? (object)n.microbe ?? (object)n.clade ?? (object)n.pan;
             bool sel = key != null && selected == key;
-            DrawFrame(r, sel ? new Color(0.5f, 1f, 0.6f) : new Color(0, 0, 0, 0.5f), sel ? 2 : 1);
-            string txt = "<b>" + n.label + "</b>" + (string.IsNullOrEmpty(n.sub) ? "" : "\n<size=9>" + n.sub + "</size>");
+            DrawFrame(r, sel ? new Color(0.5f, 1f, 0.6f) : new Color(0, 0, 0, 0.5f), UiScale.Px(sel ? 2 : 1));
+            string txt = "<b>" + n.label + "</b>" + (string.IsNullOrEmpty(n.sub) ? "" : UiScale.Rich("\n<size=9>") + n.sub + "</size>");
             GUI.Label(r, txt, nodeStyle);
             if (GUI.Button(r, "", GUIStyle.none))
             {
@@ -447,10 +454,10 @@ namespace Xenobiology
             {
                 if (!scen.IsStudied(f)) { unknown++; continue; }
                 GUILayout.BeginHorizontal(GUI.skin.box);
-                Rect img = GUILayoutUtility.GetRect(64, 64, GUILayout.Width(64), GUILayout.Height(64));
+                Rect img = GUILayoutUtility.GetRect(UiScale.Px(64), UiScale.Px(64), GUILayout.Width(UiScale.Px(64)), GUILayout.Height(UiScale.Px(64)));
                 DrawSilhouette(img, f.silhouetteTex, f.color, true);
                 GUILayout.BeginVertical();
-                GUILayout.Label("<b>" + f.displayName + "</b>  <size=10>" + f.ageText + "</size>", wrap);
+                GUILayout.Label("<b>" + f.displayName + UiScale.Rich("</b>  <size=10>") + f.ageText + "</size>", wrap);
                 GUILayout.Label(f.description, small);
                 GUILayout.EndVertical();
                 GUILayout.EndHorizontal();
@@ -498,12 +505,12 @@ namespace Xenobiology
             bool known = scen.IsDiscovered(l);
             if (known && l.portraitTex != null)
             {
-                Rect pr = GUILayoutUtility.GetRect(260, 195, GUILayout.Width(260), GUILayout.Height(195));
+                Rect pr = GUILayoutUtility.GetRect(UiScale.Px(260), UiScale.Px(195), GUILayout.Width(UiScale.Px(260)), GUILayout.Height(UiScale.Px(195)));
                 GUI.DrawTexture(pr, l.portraitTex, ScaleMode.ScaleToFit, true);
             }
             else
             {
-                Rect img = GUILayoutUtility.GetRect(260, 200, GUILayout.Width(260), GUILayout.Height(200));
+                Rect img = GUILayoutUtility.GetRect(UiScale.Px(260), UiScale.Px(200), GUILayout.Width(UiScale.Px(260)), GUILayout.Height(UiScale.Px(200)));
                 DrawSilhouette(img, l.silhouetteTex, known ? l.look.color : new Color(0.06f, 0.07f, 0.09f), known);
             }
             if (!known)
@@ -526,12 +533,12 @@ namespace Xenobiology
             if (l.adultDef != null) GUILayout.Label("<b>" + (string.IsNullOrEmpty(l.lifeStage) ? "Juvenile form" : l.lifeStage) + " of:</b> " + (scen.IsDiscovered(l.adultDef) ? l.adultDef.displayName : "an adult form not yet observed"), small);
             foreach (var j in l.juveniles) GUILayout.Label("<b>" + (string.IsNullOrEmpty(j.lifeStage) ? "Juvenile" : j.lifeStage) + ":</b> " + (scen.IsDiscovered(j) ? j.displayName : "not yet observed"), small);
             if (l.diet.Length > 0) GUILayout.Label("<b>Feeds on:</b> " + string.Join(", ", l.diet.Select(d => DietName(d, scen)).Distinct().ToArray()), small);
-            GUILayout.Space(4);
+            GUILayout.Space(UiScale.Px(4));
             GUILayout.Label(l.description, wrap);
             SpeciesRecord rec;
             if (scen.Species.TryGetValue(l.name, out rec))
             {
-                GUILayout.Space(4);
+                GUILayout.Space(UiScale.Px(4));
                 GUILayout.Label(string.Format("First observed by {0}{1}, {2}. Observations: {3}", rec.discoveredBy,
                     string.IsNullOrEmpty(rec.firstBiome) ? "" : " in " + rec.firstBiome, KSPUtil.PrintDateCompact(rec.firstSeenUT, true), rec.observations), small);
                 if (scen.IsAnalysed(l)) GUILayout.Label("<color=#9FE0B0>Lab-analysed: tissue sampled and sequenced.</color>", small);
@@ -552,7 +559,7 @@ namespace Xenobiology
         {
             if (m.iconTex != null)
             {
-                Rect img = GUILayoutUtility.GetRect(260, 160, GUILayout.Width(260), GUILayout.Height(160));
+                Rect img = GUILayoutUtility.GetRect(UiScale.Px(260), UiScale.Px(160), GUILayout.Width(UiScale.Px(260)), GUILayout.Height(UiScale.Px(160)));
                 GUI.DrawTexture(img, m.iconTex, ScaleMode.ScaleToFit, true);
             }
             GUILayout.Label(m.name, title);
@@ -564,7 +571,7 @@ namespace Xenobiology
             if (eats.Length > 0) GUILayout.Label("<b>Consumes:</b> " + string.Join(", ", eats), small);
             var eatenBy = XenoDatabase.Lifeforms.Values.Where(l => l.diet.Contains(m.name) && scen.IsDiscovered(l)).Select(l => l.displayName).ToArray();
             if (eatenBy.Length > 0) GUILayout.Label("<b>Eaten by:</b> " + string.Join(", ", eatenBy), small);
-            GUILayout.Space(4);
+            GUILayout.Space(UiScale.Px(4));
             GUILayout.Label(m.flavorText, wrap);
         }
 
@@ -614,12 +621,12 @@ namespace Xenobiology
         {
             if (f.portraitTex != null && scen.IsStudied(f))
             {
-                Rect pr = GUILayoutUtility.GetRect(260, 195, GUILayout.Width(260), GUILayout.Height(195));
+                Rect pr = GUILayoutUtility.GetRect(UiScale.Px(260), UiScale.Px(195), GUILayout.Width(UiScale.Px(260)), GUILayout.Height(UiScale.Px(195)));
                 GUI.DrawTexture(pr, f.portraitTex, ScaleMode.ScaleToFit, true);
             }
             else
             {
-                Rect img = GUILayoutUtility.GetRect(260, 160, GUILayout.Width(260), GUILayout.Height(160));
+                Rect img = GUILayoutUtility.GetRect(UiScale.Px(260), UiScale.Px(160), GUILayout.Width(UiScale.Px(260)), GUILayout.Height(UiScale.Px(160)));
                 DrawSilhouette(img, f.silhouetteTex, f.color, true);
             }
             GUILayout.Label(f.displayName, title);
@@ -690,7 +697,7 @@ namespace Xenobiology
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(string.Format("Lair {0}: {1:F4}, {2:F4}  ({3:F1} km {4})", ld.displayName, lr.lat, lr.lon, Math.Sqrt(ln * ln + le * le) / 1000.0,
                         Geo.CompassName(Geo.Bearing(v.mainBody, v.latitude, v.longitude, lr.lat, lr.lon))), small);
-                    if (!lr.discovered && GUILayout.Button("Reveal", GUILayout.Width(60))) lr.discovered = true;
+                    if (!lr.discovered && GUILayout.Button("Reveal", GUILayout.Width(UiScale.Px(60)))) lr.discovered = true;
                     GUILayout.EndHorizontal();
                 }
                 var here = sp.CandidatesAt(v.mainBody, v.latitude, v.longitude);
