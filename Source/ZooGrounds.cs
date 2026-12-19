@@ -516,8 +516,7 @@ namespace Xenobiology
                 Solid(g, "basinWater", Annulus(z.c, 0f, 2.62f, 0f, 360f, 0.5f, ZooTex.Tile("water")), ZooTex.Mat("water"));
                 Solid(g, "bowlWater", Annulus(z.c, 0.3f, 1.02f, 0f, 360f, 1.6f, ZooTex.Tile("water")), ZooTex.Mat("water"));
                 AddSpray(g, z.c, 2.6f);
-                FlowerRing(g, z.c, 4.0f, 14);
-                return;
+                return;      // no ring of flowers round the fountain: visitors walk up to it
             }
             float R = Mathf.Min(3.2f, z.r * 0.45f);
             // basin: a ring of stone with a lip, water inside, a column and an upper bowl
@@ -535,8 +534,6 @@ namespace Xenobiology
             B.Cylinder(g, "bowlWater", z.c.x, 1.72f, z.c.y, 1.6f, 0.04f, ZooTex.Mat("water"));
             B.Cylinder(g, "finial", z.c.x, 1.75f, z.c.y, 0.22f, 0.7f, ZooMat.Solid(new Color(0.8f, 0.62f, 0.25f)));
             AddSpray(g, z.c, 2.4f);
-            // flower beds round the outside
-            FlowerRing(g, z.c, R + 1.2f, 14);
         }
 
         /// <summary>Spray: translucent jets that pulse (built after the static batch would be ideal, but they are cheap).</summary>

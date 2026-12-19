@@ -46,11 +46,12 @@ namespace Xenobiology
 
         void KeeperService(float days)
         {
+            ZooRoster.Sync(Keepers, false, false);      // a keeper back from a mission is taken on again
             if (Sandbox || HighLogic.CurrentGame == null) return;
             RegisterExperience();
             foreach (var c in KeeperCrew().ToList())
             {
-                if (c.rosterStatus != ProtoCrewMember.RosterStatus.Available) continue;     // away on a mission
+                if (ZooRoster.Status(c) != ProtoCrewMember.RosterStatus.Available) continue;     // away on a mission (a keeper Assigned to the zoo reads Available here)
                 double before; KeeperDays.TryGetValue(c.name, out before);
                 double after = before + days;
                 KeeperDays[c.name] = after;

@@ -92,11 +92,13 @@ namespace Xenobiology
 
         public void Init(ZooBuilder b, ZooGrounds g, ZooSite s, IEnumerable<Vector4> kioskStops)
         {
+            ZooKerbals.Attendance(ZooScenario.Instance);      // today's attendance, known before the first crowd is made
             B = b; site = s;
             G = g.BuildWalkGraph();
             walkY = g.WalkY;
             benches.AddRange(g.benchSpots);
             stops.AddRange(kioskStops);
+            ZooKerbals.Indoors(G, stops, this);      // walks through the halls (XENOZOO_INDOOR_WALKS), a stop at every exhibit inside, clear lanes
             var f = ZooDefs.Facility;
             gate = G.Nearest(g.EntranceBottom ?? new Vector2(0f, -f.back + 2f));   // visitors arrive up the entrance ramp
             if (gate < 0) { enabled = false; return; }
@@ -120,7 +122,8 @@ namespace Xenobiology
             int keepers = scen != null ? Mathf.Clamp(scen.Keepers.Count, 0, 8) : 0;
             for (int i = 0; i < keepers && stops.Count > 0; i++) SpawnKeeper();
             // a crowd already about when the zoo appears
-            for (int i = 0; i < target; i++) Spawn(true);
+            int first = ZooKerbals.FirstCrowd(target, ZooScenario.Instance);      // the visitors already in the zoo when it loads
+            for (int i = 0; i < first; i++) Spawn(true);
             XenoLog.Info(string.Format("Xenozoo visitors: walk graph {0} nodes, {1} stops, {2} benches, {3} visitors", G.nodes.Count, stops.Count, benches.Count, crowd.Count));
         }
 
@@ -241,6 +244,8 @@ namespace Xenobiology
                 if (sx < 0) v.legL = l.transform; else v.legR = l.transform;
             }
             go.transform.localScale = Vector3.one * scale;
+            // a copy of the stock EVA kerbal model in place of the figure above, which stays as the fallback (ZooKerbals)
+            ZooKerbals.Dress(v.go, extra, crowd, ZooScenario.Instance != null ? ZooScenario.Instance.Keepers : null);
             return v;
         }
 
@@ -295,6 +300,7 @@ namespace Xenobiology
             v.len = Mathf.Max(0.1f, (G.nodes[b] - G.nodes[a]).magnitude);
             float w = G.adj[a].First(e => e.Key == b).Value;
             v.off = ((float)rng.NextDouble() * 2f - 1f) * Mathf.Max(0f, w * 0.5f - 0.7f);
+            v.off = ZooKerbals.Lane(v.off, a, b);      // kept to the part of the path that is clear of posts, signs and benches
         }
 
         Vector2 Point(Visitor v)
@@ -310,7 +316,7 @@ namespace Xenobiology
             if (v.leaving) return towardGate[at] >= 0 ? towardGate[at] : v.from;
             var opts = G.adj[at].Where(e => e.Key != v.from).ToList();
             if (opts.Count == 0) return v.from;
-            return opts[rng.Next(opts.Count)].Key;
+            return opts[ZooKerbals.Pick(rng, opts.Count, opts, at, G.nodes, G.adj, stops)].Key;      // fewer walks toward empty enclosures
         }
 
         static Camera Cam()
@@ -321,6 +327,7 @@ namespace Xenobiology
 
         void Update()
         {
+            ZooKerbals.Tick();
             if (G == null) return;
             Camera cam = Cam();
             float camD = cam != null ? (cam.transform.position - transform.position).magnitude : 0f;
@@ -398,7 +405,7 @@ namespace Xenobiology
             foreach (var st in stops)
             {
                 Vector2 k = new Vector2(st.x, st.y);
-                if ((k - v.pos).sqrMagnitude < 25f && rng.NextDouble() < 0.6)
+                if ((k - v.pos).sqrMagnitude < 25f && rng.NextDouble() < ZooKerbals.StopChance(st))      // 0.6 at an exhibit with animals, seldom at an empty one
                 {
                     v.pause = 6f + (float)rng.NextDouble() * 12f; v.lookAt = new Vector2(st.z, st.w); v.stopsSeen++;
                     return;
@@ -418,13 +425,15 @@ namespace Xenobiology
 
         void Pose(Visitor v, bool animate)
         {
-            float y = walkY(v.pos);
+            v.pos = ZooKerbals.Clear(v.pos, v.go, v.scale, v.sitting);      // round posts, signs, trees and each other
+            ZooKerbals.Pose(v.go, v.pause, v.sitting, v.speed, v.scale, animate);
+            float y = ZooKerbals.Floor(walkY(v.pos), v.pos);      // on a hall's floor when inside one
             float bob = 0f, swing = 0f;
             bool walking = v.pause <= 0f;
             if (animate && walking)
             {
                 float t = Time.time * v.speed * 4.2f / Mathf.Max(0.5f, v.scale) + v.phase;
-                swing = Mathf.Sin(t) * 28f; bob = Mathf.Abs(Mathf.Cos(t)) * 0.035f * v.scale;
+                swing = Mathf.Sin(t) * 28f; bob = 0f;      // the kerbal model's own walk moves the body: no added bob
             }
             if (v.sitting) { y += 0.18f * v.scale; swing = 0f; }
             v.go.transform.localPosition = B.P(v.pos.x, y + bob, v.pos.y);

@@ -24,7 +24,8 @@ namespace Xenobiology
                 foreach (var inv in p.FindModulesImplementing<ModuleInventoryPart>())
                 {
                     if (inv == null || inv.TotalAmountOfPartStored(PartName) <= 0) continue;
-                    inv.RemoveNPartsFromInventory(PartName, 1, true);
+                    // playSound: false. With true, stock EffectList.PlayRandomEffect threw here: the pack was used up and no darts were added.
+                    inv.RemoveNPartsFromInventory(PartName, 1, false);
                     where = v.isEVA ? "own inventory" : p.partInfo.title;
                     return true;
                 }

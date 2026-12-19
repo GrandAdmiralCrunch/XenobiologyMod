@@ -1268,6 +1268,7 @@ namespace Xenobiology
     {
         void Start()
         {
+            ZooRoster.Init();
             XenoSettings.Load();
             XenoDatabase.Load();
             DontDestroyOnLoad(this);

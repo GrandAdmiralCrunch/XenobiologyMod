@@ -160,7 +160,7 @@ namespace Xenobiology
             return g;
         }
 
-        void OnDestroy() { Thaw(); foreach (var c in GetComponentsInChildren<Collider>(true)) Geo.ProbeIgnore.Remove(c); }
+        void OnDestroy() { RideGuard.CarFree(); Thaw(); foreach (var c in GetComponentsInChildren<Collider>(true)) Geo.ProbeIgnore.Remove(c); }
 
         /// <summary>Cable point and travel direction at loop distance s.</summary>
         void Sample(float s, out Vector3 p, out Vector3 dir)
@@ -252,6 +252,7 @@ namespace Xenobiology
             v.SetRotation(Quaternion.LookRotation(cars[rideCar].forward, v.upAxis));
             foreach (Part p in v.parts) if (p.rb != null && !p.rb.isKinematic) { p.rb.velocity = vel; p.rb.angularVelocity = Vector3.zero; }
             v.Landed = false; v.Splashed = false;
+            RideGuard.CarHold(v);      // held "landed" in the car, so Principia leaves the kerbal alone (see RideGuard)
         }
 
         readonly List<Rigidbody> frozen = new List<Rigidbody>();
@@ -265,6 +266,7 @@ namespace Xenobiology
 
         void EndRide(bool arrived)
         {
+            RideGuard.CarFree();
             Thaw();
             Vessel v = FlightGlobals.ActiveVessel;
             if (arrived && v != null && v.isEVA)

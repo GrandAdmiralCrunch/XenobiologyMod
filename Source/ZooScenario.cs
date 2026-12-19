@@ -70,7 +70,11 @@ namespace Xenobiology
             if (Instance == this) Instance = null;
         }
 
-        public static void Changed() { if (OnChanged != null) try { OnChanged(); } catch (Exception e) { XenoLog.Error("Zoo OnChanged: " + e); } }
+        public static void Changed()
+        {
+            if (Instance != null) ZooRoster.Sync(Instance.Keepers, true, false);      // keepers are Assigned to the zoo in the crew roster
+            if (OnChanged != null) try { OnChanged(); } catch (Exception e) { XenoLog.Error("Zoo OnChanged: " + e); }
+        }
 
         // ================================================================== queries
 
@@ -518,7 +522,14 @@ namespace Xenobiology
 
         public override void OnLoad(ConfigNode node)
         {
-            if (dormant) { dormantData = node.CreateCopy(); return; }
+            ZooFeeding.Load(node);
+            if (dormant)
+            {
+                dormantData = node.CreateCopy();
+                ZooRoster.Sync(Keepers, true, true);
+                ZooKerbals.Attendance(this);
+                return;
+            }
             ZooDefs.Ensure();
             Residents.Clear(); Keepers.Clear(); Exhibited.Clear();
             node.TryGetValue("level", ref level);
@@ -551,6 +562,8 @@ namespace Xenobiology
                 Residents.Add(r);
             }
             Changed();
+            ZooRoster.Sync(Keepers, true, true);
+            ZooKerbals.Attendance(this);      // today's attendance is known at once, not after the first tick
         }
 
         public override void OnSave(ConfigNode node)
@@ -565,6 +578,7 @@ namespace Xenobiology
                 return;
             }
             node.AddValue("level", level);
+            ZooFeeding.Save(node);
             node.AddValue("lastTickUT", lastTickUT);
             node.AddValue("upkeepEnabled", upkeepEnabled);
             node.AddValue("visitorsEnabled", visitorsEnabled);

@@ -33,12 +33,13 @@ namespace Xenobiology
                 signs.Board(parent, spot.x, spot.y, 0f, signs.FaceFor(tex), new Color(0.2f, 0.4f, 0.3f), 1.3f);
             }
             int posts = 0;
-            foreach (var p in G.PlainPlazas())
+            foreach (var p in ZooKerbals.Signposts(G.PlainPlazas(), MapSpots))      // spaced out; the junctions left over get lamp-posts below
             {
                 if (MapSpots.Any(m => (m - p).magnitude < 8f)) continue;
                 if (Fingerpost(parent, p)) posts++;
             }
             XenoLog.Info("Xenozoo wayfinding: " + MapSpots.Length + " maps, " + posts + " fingerposts");
+            ZooKerbals.LampPosts(G, parent);
         }
 
         // ------------------------------------------------------------------ landmarks
@@ -74,10 +75,12 @@ namespace Xenobiology
         bool Fingerpost(Transform parent, Vector2 at)
         {
             var picks = new List<Mark>();
-            foreach (var m in Landmarks().OrderBy(m => (m.p - at).sqrMagnitude))
+            // each landmark moved to a point along the first path of the walk there, at the walking distance: the arm points
+            // the way the path goes and gives the distance along it; exhibits not built yet are left out (ZooKerbals.Walked)
+            foreach (var m in ((List<Mark>)ZooKerbals.Walked(Landmarks(), at, G)).OrderBy(m => (m.p - at).sqrMagnitude))
             {
                 float d = (m.p - at).magnitude;
-                if (d < 14f || d > 180f || picks.Any(q => q.name == m.name)) continue;
+                if (d < 14f || d > 250f || picks.Any(q => q.name == m.name)) continue;
                 float a = Mathf.Atan2(m.p.x - at.x, m.p.y - at.y);
                 if (picks.Any(q => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Mathf.Atan2(q.p.x - at.x, q.p.y - at.y) * Mathf.Rad2Deg)) < 40f)) continue;
                 picks.Add(m);
@@ -128,8 +131,20 @@ namespace Xenobiology
 
         // ------------------------------------------------------------------ the map
 
+        /// <summary>Is the ground just beyond the seawall under water? (A zoo sited by lat/lon can stand inland.)</summary>
+        static bool SeaBeyondWall()
+        {
+            try
+            {
+                ZooSite s = ZooFacility.Instance != null ? ZooFacility.Instance.site : null;
+                return s == null || s.TerrainY(0.0, ZooDefs.Facility.front + 15.0) < s.SeaY;
+            }
+            catch (Exception) { return true; }
+        }
+
         void DrawMap(ZooPanelPainter.Ctx c, Vector2 here)
         {
+            ZooKerbals.MapWalks(c);      // the walks through the halls
             var scen = ZooScenario.Instance;
             Color ink = new Color(0.16f, 0.18f, 0.16f), band = new Color(0.14f, 0.3f, 0.23f);
             ZooPanelPainter.Rect(c, 0f, 0.885f, 1.6f, 0.115f, band, 0.9f);
@@ -140,8 +155,9 @@ namespace Xenobiology
             float s = Mathf.Min(mw / (hw * 2f), mh / (z1 - z0));
             ox += (mw - hw * 2f * s) * 0.5f;
             Func<float, float, Vector2> M = (x, z) => new Vector2(ox + (x + hw) * s, oy + (z - z0) * s);
-            // sea, plateau
-            ZooPanelPainter.Poly(c, new[] { M(-hw, f.front), M(hw, f.front), M(hw, z1), M(-hw, z1) }, new Color(0.55f, 0.75f, 0.86f), 0.85f);
+            // sea (or, where the zoo stands inland, more ground), plateau
+            bool sea = SeaBeyondWall();
+            ZooPanelPainter.Poly(c, new[] { M(-hw, f.front), M(hw, f.front), M(hw, z1), M(-hw, z1) }, sea ? new Color(0.55f, 0.75f, 0.86f) : new Color(0.74f, 0.79f, 0.62f), 0.85f);
             ZooPanelPainter.Poly(c, new[] { M(-hw, z0), M(hw, z0), M(hw, f.front), M(-hw, f.front) }, new Color(0.82f, 0.86f, 0.7f), 0.85f);
             // water
             foreach (var w in G.MapLakes()) ZooPanelPainter.Disc(c, M(w.x, w.z), w.radius * s, new Color(0.45f, 0.66f, 0.8f), 0.8f, 32);
@@ -159,6 +175,7 @@ namespace Xenobiology
             // buildings
             foreach (var bd in f.buildings)
             {
+                if (scen != null && bd.level > scen.Level) continue;      // not built yet: not on the map
                 Vector2 a = M(bd.x - bd.width * 0.5f, bd.z - bd.length * 0.5f), b = M(bd.x + bd.width * 0.5f, bd.z + bd.length * 0.5f);
                 ZooPanelPainter.Rect(c, a.x, a.y, b.x - a.x, b.y - a.y, new Color(0.62f, 0.56f, 0.46f), 0.7f);
                 ZooPanelPainter.Rect(c, a.x + 0.003f, a.y + 0.003f, b.x - a.x - 0.006f, b.y - a.y - 0.006f, new Color(0.93f, 0.86f, 0.68f), 0.69f);
@@ -169,6 +186,7 @@ namespace Xenobiology
             foreach (var e in f.enclosures)
             {
                 if (e.kind == ZooKind.SeaPen) continue;
+                if (scen != null && !scen.Unlocked(e)) continue;      // not built yet: neither drawn, numbered nor listed
                 bool open = scen == null || scen.Unlocked(e);
                 Color col = open ? Color.Lerp(ZooSigns.Accent(e), Color.white, 0.25f) : new Color(0.7f, 0.7f, 0.68f);
                 Vector2 mid;
@@ -207,7 +225,7 @@ namespace Xenobiology
             ZooPanelPainter.Disc(c, h, 0.015f, new Color(0.85f, 0.12f, 0.1f), 0.49f, 16);
             ZooPanelPainter.Rect(c, h.x + 0.022f, h.y - 0.014f, 0.15f, 0.03f, new Color(0.85f, 0.12f, 0.1f), 0.49f);
             ZooPanelPainter.Text(c, "<b>YOU ARE HERE</b>", h.x + 0.028f, h.y + 0.011f, 0.019f, Color.white, 0.14f);
-            ZooPanelPainter.Text(c, "SEA", M(-hw + 6f, z1 - 4f).x, M(0f, z1 - 4f).y, 0.022f, new Color(0.2f, 0.35f, 0.5f), 0.2f);
+            if (sea) ZooPanelPainter.Text(c, "SEA", M(-hw + 6f, z1 - 4f).x, M(0f, z1 - 4f).y, 0.022f, new Color(0.2f, 0.35f, 0.5f), 0.2f);
             // the legend
             float lx = 1.05f, ly = 0.86f, lh = Mathf.Min(0.024f, 0.8f / Mathf.Max(1, legend.Count));
             foreach (var kv in legend)

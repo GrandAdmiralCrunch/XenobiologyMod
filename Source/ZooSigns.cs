@@ -147,13 +147,9 @@ namespace Xenobiology
                 }
                 lines.Add(line);
             }
-            if (lines.Count > maxLines)
-            {
-                lines = lines.Take(maxLines).ToList();
-                string last = lines[maxLines - 1].TrimEnd(' ', ',', '.', ';');
-                while (last.Length > 1 && Advance(last + "...", style) > maxPx) last = last.Substring(0, last.Length - 1).TrimEnd();
-                lines[maxLines - 1] = last + "...";
-            }
+            // text too long for its space is drawn smaller, not cut off with "..." (SignText)
+            lines = SignText.Fit(lines, s, font, style, maxW, maxLines, ref k, ref y, ref h);
+            maxPx = maxW / k;
             float widest = lines.Max(l => Advance(l, style));
             if (widest > maxPx && widest > 0f) k *= maxPx / widest;    // one very long word: shrink to fit
             c.texts.Add(new TextRun { lines = lines, x = x, y = y, h = h, k = k, col = col, right = right, style = style });
@@ -405,13 +401,13 @@ namespace Xenobiology
                 if (!string.IsNullOrEmpty(p.badge))
                 {
                     Rect(c, PW - 0.52f, 0.225f, 0.47f, 0.06f, p.badgeColor, 0.6f);
-                    Text(c, "<b>" + p.badge.ToUpperInvariant() + "</b>", PW - 0.285f - 0.22f, 0.275f, 0.03f, Color.white, 0.44f);
+                    Text(c, "<b>" + p.badge.ToUpperInvariant() + "</b>", PW - 0.285f - 0.22f, 0.275f, 0.03f, Color.white, 0.44f, false, FontStyle.Normal, 1);
                 }
                 // notes
                 Rect(c, 0.04f, 0.035f, PW - 0.08f, 0.165f, new Color(1f, 1f, 1f, 0.06f), 0.7f);
                 Rect(c, 0.04f, 0.035f, 0.008f, 0.165f, acc, 0.65f);
                 if (!string.IsNullOrEmpty(p.notesLabel)) Text(c, p.notesLabel.ToUpperInvariant(), 0.07f, 0.19f, 0.022f, label, 1.4f);
-                Text(c, p.notes, 0.07f, string.IsNullOrEmpty(p.notesLabel) ? 0.185f : 0.16f, 0.03f, soft, PW - 0.15f, false, FontStyle.Normal, string.IsNullOrEmpty(p.notesLabel) ? 4 : 3);
+                Text(c, p.notes, 0.07f, string.IsNullOrEmpty(p.notesLabel) ? 0.185f : 0.16f, 0.03f, soft, PW - 0.15f, false, FontStyle.Normal, string.IsNullOrEmpty(p.notesLabel) ? 5 : 4);
                 if (!string.IsNullOrEmpty(p.footer)) Text(c, p.footer, PW - 0.05f, 0.026f, 0.018f, Shade(soft, 0.7f), 1.2f, true);
 
                 // render
@@ -522,15 +518,15 @@ namespace Xenobiology
         {
             string b = d.celestialBody != null ? d.celestialBody.displayName.LocalizeRemoveGender() : d.body;
             if (d.biomes != null && d.biomes.Length > 0)
-                b += " - " + string.Join(", ", d.biomes.Take(2).Select(x => x.Replace('_', ' ')).ToArray()) + (d.biomes.Length > 2 ? "..." : "");
+                b += " - " + string.Join(", ", d.biomes.Select(x => x.Replace('_', ' ')).ToArray());      // all of them: the sign shrinks the line to fit
             return b;
         }
 
         static string Diet(LifeformDef d)
         {
             if (d.diet == null || d.diet.Length == 0) return d.sessile ? "Filters or absorbs nutrients" : "Not recorded";
-            var names = d.diet.Select(n => { LifeformDef x; return XenoDatabase.Lifeforms.TryGetValue(n, out x) ? x.displayName : n; }).Distinct().Take(4).ToArray();
-            return string.Join(", ", names) + (d.diet.Length > 4 ? "..." : "");
+            var names = d.diet.Select(n => { LifeformDef x; return XenoDatabase.Lifeforms.TryGetValue(n, out x) ? x.displayName : n; }).Distinct().ToArray();
+            return string.Join(", ", names);
         }
 
         static string Lineage(LifeformDef d)
@@ -603,8 +599,8 @@ namespace Xenobiology
             p.facts.Add(new KeyValuePair<string, string>("In residence", count + (born > 0 ? "  (" + born + " born here)" : "")));
             p.pips = tier; p.pipMax = ZooScenario.MaxTier; p.pipLabel = ZooScenario.TierNames[tier];
             string note = tier >= 3 ? info.lifeHistory : tier >= 2 ? info.behaviour : tier >= 1 ? info.husbandry : null;
-            if (!string.IsNullOrEmpty(note)) { p.notesLabel = "Keeper's notes"; p.notes = Trim(note, 330); }
-            else { p.notesLabel = tier == 0 ? "From the Field Guide" : ""; p.notes = Trim(sp.description, 330); }
+            if (!string.IsNullOrEmpty(note)) { p.notesLabel = "Keeper's notes"; p.notes = Trim(note, int.MaxValue); }
+            else { p.notesLabel = tier == 0 ? "From the Field Guide" : ""; p.notes = Trim(sp.description, int.MaxValue); }
             if (ZooDefs.Dangerous(sp)) { p.badge = "Dangerous - keep back"; p.badgeColor = new Color(0.72f, 0.13f, 0.09f); }
             else if (e.kind == ZooKind.Nocturnal) { p.badge = "Night House: lights reversed"; p.badgeColor = new Color(0.22f, 0.2f, 0.48f); }
             else if (e.Petting) { p.badge = "Gentle: wash your hands"; p.badgeColor = new Color(0.25f, 0.5f, 0.25f); }
@@ -641,6 +637,7 @@ namespace Xenobiology
         /// <summary>One enclosure's display at (x, z) facing yaw (0 = the panel looks toward -z).</summary>
         public void Build(Transform signs, Transform holos, ZooEnclosureDef e, float x, float z, float yaw, bool indoor)
         {
+            if (ZooKerbals.SignHidden(e)) return;      // no sign (and no hologram) for an exhibit the zoo has not built yet
             var g = B.Group("sign_" + e.id, signs);
             g.transform.localPosition = B.P(x, 0f, z);
             g.transform.localRotation = Quaternion.Euler(0f, yaw * B.sx, 0f);

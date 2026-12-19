@@ -19,3 +19,7 @@ __pycache__/
 *.pyc
 Thumbs.db
 .DS_Store
+
+# optional plugins (Bridges)
+Bridges/**/bin/
+Bridges/**/obj/

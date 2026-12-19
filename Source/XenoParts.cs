@@ -135,7 +135,7 @@ namespace Xenobiology
                 scanTimer = 0.5f;
                 double h = vessel.altitude - (vessel.mainBody.ocean ? Math.Max(vessel.terrainAltitude, 0) : vessel.terrainAltitude);
                 if (h > maxHeight) { target = null; status = "too high"; }
-                else if (!PartUtil.DrawEC(part, ecPerSecond, 0.5)) { target = null; status = "no power"; }
+                else if (!KerbalismPowerGate.DrawEC(part, ecPerSecond, 0.5, this)) { target = null; status = "no power"; }
                 else
                 {
                     float d;
@@ -244,7 +244,7 @@ namespace Xenobiology
             if (!listening) { status = "off"; return; }
             if (!body.ocean) { status = "no ocean here"; return; }
             if (!wet) { status = depth > 0 ? string.Format("too shallow ({0:F1} m)", depth) : "out of the water"; return; }
-            if (!PartUtil.DrawEC(part, ecPerSecond, scanInterval)) { status = "no power"; return; }
+            if (!KerbalismPowerGate.DrawEC(part, ecPerSecond, scanInterval, this)) { status = "no power"; return; }
 
             var contacts = Listen(body);
             status = contacts.Count == 0 ? "listening, no contacts" : contacts.Count + " acoustic contact" + (contacts.Count == 1 ? "" : "s");
@@ -432,7 +432,7 @@ namespace Xenobiology
             int alive = specimens.Count(s => s.alive);
             if (alive == 0 || cryo) return;                       // frozen specimens need nothing
             float dt = TimeWarp.fixedDeltaTime;
-            bool powered = PartUtil.DrawEC(part, ecPerSpecimen * alive, dt);
+            bool powered = KerbalismPowerGate.DrawEC(part, ecPerSpecimen * alive, dt, this);
             if (aquatic && powered)
             {
                 part.RequestResource(waterResource, (double)waterPerSpecimen * alive * dt);
@@ -539,7 +539,7 @@ namespace Xenobiology
                 if (ResearchAndDevelopment.Instance != null)
                 {
                     ScienceSubject subj = ResearchAndDevelopment.GetSubjectByID(s.subjectId);
-                    if (subj != null) sci += ResearchAndDevelopment.Instance.SubmitScienceData(d.scienceValue * liveMultiplier, subj, 1f, null);
+                    if (subj != null) sci += KerbalismBridge.SubmitZoo(ResearchAndDevelopment.Instance, d.scienceValue * liveMultiplier, subj, 1f, null, false);
                 }
                 specimens.Remove(s);
                 n++;
@@ -592,7 +592,7 @@ namespace Xenobiology
                 n.AddValue("title", s.title); n.AddValue("catcher", s.catcher); n.AddValue("alive", s.alive);
                 n.AddValue("caughtUT", s.caughtUT); n.AddValue("volume", s.volume); n.AddValue("starve", s.starve);
             }
-            foreach (var d in GetData()) d.Save(node.AddNode("ScienceData"));
+            foreach (var d in GetData()) d.Save(node.AddNode(KerbalismBridge.SpecimenNode));      // "ScienceData" unless Kerbalism credits specimens
         }
 
         // ---------------------------------------------------------------- IScienceDataContainer

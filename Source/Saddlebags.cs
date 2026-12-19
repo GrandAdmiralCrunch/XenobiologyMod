@@ -60,38 +60,41 @@ namespace Xenobiology
             if (kerbal != FlightGlobals.ActiveVessel || beast == null || (!MountController.IsRiding(kerbal) && (beast.WorldPos - kerbal.GetWorldPos3D()).magnitude > 8)) { kerbal = null; beast = null; }
         }
 
+        float uiScaleApplied;
+
         void OnGUI()
         {
+            if (UiScale.Sync(ref uiScaleApplied, ref win)) rich = null;      // the game's UI scale changed: rebuild the styles
             if (kerbal == null || !HighLogic.LoadedSceneIsFlight) return;
-            GUI.skin = HighLogic.Skin;
-            win = GUILayout.Window(GetInstanceID(), win, Draw, beast.def.displayName + "'s saddlebags", GUILayout.Width(470));
+            GUI.skin = UiScale.Skin;
+            win = GUILayout.Window(GetInstanceID(), win, Draw, beast.def.displayName + "'s saddlebags", GUILayout.Width(UiScale.Px(470)));
         }
 
         void Draw(int id)
         {
             if (rich == null)
             {
-                rich = new GUIStyle(HighLogic.Skin.label) { richText = true, wordWrap = true, fontSize = 13 };
-                small = new GUIStyle(rich) { fontSize = 11 };
-                btn = new GUIStyle(HighLogic.Skin.button) { fontSize = 12, fontStyle = FontStyle.Bold };
+                rich = new GUIStyle(UiScale.Skin.label) { richText = true, wordWrap = true, fontSize = UiScale.Font(13) };
+                small = new GUIStyle(rich) { fontSize = UiScale.Font(11) };
+                btn = new GUIStyle(UiScale.Skin.button) { fontSize = UiScale.Font(12), fontStyle = FontStyle.Bold };
             }
             var m = beast.def.mount; var st = XenoTradeState.Instance; var inv = KerbalInv(kerbal);
             var bags = Contents(kerbal);
             GUILayout.Label(string.Format("<b>Panniers</b>: {0} of {1} kinds, up to {2} of each", bags.Count, m.bags, m.bagStack), rich);
             if (!string.IsNullOrEmpty(note)) GUILayout.Label("<i>" + note + "</i>", small);
-            sc1 = GUILayout.BeginScrollView(sc1, GUILayout.Height(170));
+            sc1 = GUILayout.BeginScrollView(sc1, GUILayout.Height(UiScale.Px(170)));
             if (bags.Count == 0) GUILayout.Label("<color=#A0A0A0>Empty. The beast looks relieved.</color>", small);
             foreach (var kv in bags.OrderBy(x => x.Key))
             {
-                GUILayout.BeginHorizontal(HighLogic.Skin.box);
-                GUILayout.Label(string.Format("<b>{0}</b>  x{1}", Name(kv.Key), kv.Value), rich, GUILayout.Width(250));
+                GUILayout.BeginHorizontal(UiScale.Skin.box);
+                GUILayout.Label(string.Format("<b>{0}</b>  x{1}", Name(kv.Key), kv.Value), rich, GUILayout.Width(UiScale.Px(250)));
                 if (GUILayout.Button("Take 1", btn)) Take(inv, kv.Key, 1);
                 if (GUILayout.Button("Take all", btn)) Take(inv, kv.Key, kv.Value);
                 GUILayout.EndHorizontal();
             }
             GUILayout.EndScrollView();
             GUILayout.Label("<b>" + Who(kerbal) + "'s pack</b> (trade goods only)", rich);
-            sc2 = GUILayout.BeginScrollView(sc2, GUILayout.Height(170));
+            sc2 = GUILayout.BeginScrollView(sc2, GUILayout.Height(UiScale.Px(170)));
             var carried = new Dictionary<string, int>();
             foreach (var sp in XenoTrade.Slots(inv)) if (XenoTrade.Good(sp.partName) != null) { int q; carried.TryGetValue(sp.partName, out q); carried[sp.partName] = q + Math.Max(1, sp.quantity); }
             if (carried.Count == 0) GUILayout.Label("<color=#A0A0A0>Nothing to stow: coins and goods only.</color>", small);
@@ -99,8 +102,8 @@ namespace Xenobiology
             {
                 int inBag; bags.TryGetValue(kv.Key, out inBag);
                 bool room = (inBag > 0 || bags.Count < m.bags) && inBag < m.bagStack;
-                GUILayout.BeginHorizontal(HighLogic.Skin.box);
-                GUILayout.Label(string.Format("<b>{0}</b>  x{1}", Name(kv.Key), kv.Value), rich, GUILayout.Width(250));
+                GUILayout.BeginHorizontal(UiScale.Skin.box);
+                GUILayout.Label(string.Format("<b>{0}</b>  x{1}", Name(kv.Key), kv.Value), rich, GUILayout.Width(UiScale.Px(250)));
                 GUI.enabled = room;
                 if (GUILayout.Button("Stow 1", btn)) Stow(inv, kv.Key, 1, inBag);
                 if (GUILayout.Button("Stow all", btn)) Stow(inv, kv.Key, Math.Min(kv.Value, m.bagStack - inBag), inBag);

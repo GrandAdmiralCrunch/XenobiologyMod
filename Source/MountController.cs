@@ -82,6 +82,7 @@ namespace Xenobiology
             seat = c.FindChildRecursive(c.def.mount.seat) ?? c.transform;
             Mount = c; Rider = kerbal;
             c.rider = kerbal;
+            RideGuard.Engage(kerbal);     // held "landed" while riding, so Principia leaves the kerbal alone (see RideGuard)
             eva = kerbal.evaController;
             foreach (Part p in kerbal.parts)
                 if (p.Rigidbody != null) { p.Rigidbody.isKinematic = true; p.Rigidbody.detectCollisions = false; }
@@ -116,6 +117,7 @@ namespace Xenobiology
 
         public void Dismount(bool announce = true)
         {
+            RideGuard.Release();
             if (Mount == null && Rider == null) { InputLockManager.RemoveControlLock(LockId); return; }
             CreatureController c = Mount;
             Vessel k = Rider;
@@ -193,17 +195,21 @@ namespace Xenobiology
             Vector3 pos = seat.position + seat.rotation * Mount.def.mount.seatOffset;
             Quaternion rot = Mount.transform.rotation;
             Rider.SetPosition(pos);
+            RideGuard.Engage(Rider);
             Rider.SetRotation(rot);
             foreach (Part p in Rider.parts)
                 if (p.Rigidbody != null) { p.Rigidbody.velocity = Vector3.zero; p.Rigidbody.angularVelocity = Vector3.zero; }
         }
 
+        float uiScaleApplied;
+
         void OnGUI()
         {
+            if (UiScale.Sync(ref uiScaleApplied)) hud = null;      // the game's UI scale changed: rebuild the style
             if (Rider == null || Mount == null || FlightGlobals.ActiveVessel != Rider) return;
             if (hud == null)
             {
-                hud = new GUIStyle(HighLogic.Skin.box) { richText = true, alignment = TextAnchor.MiddleCenter, fontSize = 12, wordWrap = true };
+                hud = new GUIStyle(UiScale.Skin.box) { richText = true, alignment = TextAnchor.MiddleCenter, fontSize = UiScale.Font(12), wordWrap = true };
             }
             var c = Mount;
             string status;
@@ -229,9 +235,9 @@ namespace Xenobiology
                     c.def.attack != null ? " · " + XenoSettings.RideAttackKey + " attack" : "",
                     XenoSettings.MountKey);
             }
-            float w = c.airborne ? 820 : 640, h = 46;
-            GUI.Box(new Rect((Screen.width - w) / 2, Screen.height - h - 90, w, h), status, hud);
-            if (c.def.mount.bags > 0 && Saddlebags.Instance != null && GUI.Button(new Rect((Screen.width + w) / 2 + 8, Screen.height - h - 90, 110, h), "Saddlebags"))
+            float w = UiScale.Px(c.airborne ? 820 : 640), h = UiScale.Px(46);
+            GUI.Box(new Rect((Screen.width - w) / 2, Screen.height - h - UiScale.Px(90), w, h), status, hud);
+            if (c.def.mount.bags > 0 && Saddlebags.Instance != null && GUI.Button(new Rect((Screen.width + w) / 2 + UiScale.Px(8), Screen.height - h - UiScale.Px(90), UiScale.Px(110), h), "Saddlebags", UiScale.Button))
                 Saddlebags.Instance.Open(Rider, c);
         }
     }

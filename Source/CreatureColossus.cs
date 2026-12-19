@@ -325,7 +325,7 @@ namespace Xenobiology
         {
             var G = def.grab;
             targetSpeed = 0f;
-            if (held == null || !held.loaded || held.packed || held.parts.Count == 0) { held = null; Enter(CreatureState.Alert); stateTimer = Rand(1f, 3f); return; }
+            if (held == null || !held.loaded || held.packed || held.parts.Count == 0) { RideGuard.Free(held); held = null; Enter(CreatureState.Alert); stateTimer = Rand(1f, 3f); return; }
             holdDmgTick -= dt;
             if (holdDmgTick <= 0f && G.holdDps > 0f)
             {   // gnawing: a random part each half second
@@ -340,7 +340,7 @@ namespace Xenobiology
 
         void Release(bool fling)
         {
-            var v = held; held = null;
+            var v = held; RideGuard.Free(held); held = null;
             if (v == null) return;
             ignoreTimer = 3f;
             if (!v.loaded || v.packed) return;
@@ -382,8 +382,9 @@ namespace Xenobiology
                 held.SetWorldVelocity((Vector3d)graspVel);
                 foreach (var p in held.parts) if (p != null && p.Rigidbody != null) p.Rigidbody.angularVelocity = Vector3.zero;
                 held.IgnoreGForces(2);
+                RideGuard.Hold(held);      // held "landed" so Principia leaves it alone (see RideGuard)
             }
-            catch (Exception e) { XenoLog.Warn("Hold: " + e.Message); held = null; }
+            catch (Exception e) { XenoLog.Warn("Hold: " + e.Message); RideGuard.Free(held); held = null; }
         }
 
         // ------------------------------------------------------------------ air harassment (flyers with SPORES)
